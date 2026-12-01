@@ -24,6 +24,8 @@ aiuta a costruirli correttamente.
 createdb shift_planner
 createdb shift_planner_test            # per i test
 psql -d shift_planner -f schema.sql
+# se il tuo utente del sistema non è un ruolo PostgreSQL, indica host e utente:
+# PGPASSWORD=postgres psql -h localhost -U postgres -d shift_planner -f schema.sql
 
 python -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
