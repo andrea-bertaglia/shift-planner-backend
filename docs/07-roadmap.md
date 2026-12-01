@@ -27,7 +27,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
 
 ## Fase 1 · Scheletro e database
 
-- [ ] **T01 · Scheletro FastAPI** — `app/main.py` con `GET /salute`, `config.py`, `requirements.txt`, `.venv`.
+- [x] **T01 · Scheletro FastAPI** — `app/main.py` con `GET /salute` e CORS per `FRONTEND_URL`, `config.py`, `requirements.txt` (versioni fissate), `.venv`.
   *Fatto quando:* `uvicorn app.main:app --reload` parte e `/docs` si apre. *Test:* `tests/test_salute.py`.
 - [ ] **T02 · Database e modelli** — `schema.sql` (da docs/02), `database.py`, `modelli.py`, fixture del database di test in `tests/conftest.py`.
   *Fatto quando:* `psql -d shift_planner -f schema.sql` crea le tabelle. *Test:* `tests/test_modelli.py` (inserisce e rilegge un dipendente).
