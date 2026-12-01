@@ -70,7 +70,15 @@ shift-planner-backend/
 ### Librerie (requirements.txt)
 
 `fastapi`, `uvicorn[standard]`, `sqlalchemy>=2`, `psycopg[binary]`, `pydantic-settings`, `pyjwt`,
-`pwdlib[argon2]`, `pytest`, `httpx` (per il `TestClient`). Nuove dipendenze vanno motivate in `09-decisioni.md`.
+`pwdlib[argon2]`, `pytest`, `httpx` (per il `TestClient`). In `requirements.txt` le versioni sono fissate con `==`
+(vedi [D18](09-decisioni.md#d18)). Nuove dipendenze vanno motivate in `09-decisioni.md`.
+
+### Configurazione e CORS
+
+- `config.py` ha una classe `Impostazioni` (pydantic-settings) con i campi di `.env.example`; i default sono quelli
+  di `.env.example`, così l'app parte in locale anche senza `.env` (vedi [D17](09-decisioni.md#d17)).
+- `main.py` aggiunge `CORSMiddleware` con `allow_origins=[impostazioni.frontend_url]`: il browser accetta le
+  risposte del backend solo per le pagine servite dal frontend.
 
 ### Autenticazione in breve
 

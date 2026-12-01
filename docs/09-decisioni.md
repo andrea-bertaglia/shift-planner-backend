@@ -65,4 +65,16 @@ Niente registrazione né attivazione. Creazione account dal responsabile = esten
 Ognuna ha la propria documentazione e rimanda all'altra. Il contratto delle API (`docs/03-api.md`) sta nel backend,
 che lo implementa; il frontend lo consuma. Una modifica che tocca entrambi richiede due pull request, una per repository.
 
+<a id="d17"></a>
+**D17 · Default di `config.py` uguali a `.env.example`**
+Ogni campo di `Impostazioni` ha come default il valore di `.env.example`: l'app e `pytest` partono in locale anche
+senza `.env`. In produzione il `.env` va sempre compilato, soprattutto `JWT_SECRET` (il default `cambiami` non è sicuro).
+Scartato: campi obbligatori senza default (l'app non parte finché non si crea il `.env`).
+
+<a id="d18"></a>
+**D18 · Versioni fissate con `==` in `requirements.txt`**
+Solo le 9 librerie dirette, con la versione installata in T01: chiunque ricrei il `.venv` ottiene le stesse versioni
+e il progetto non si rompe per un aggiornamento. Per aggiornare una libreria si cambia la versione a mano e si rilancia `pytest`.
+Scartato: versioni libere (installazioni diverse nel tempo), `pip freeze` completo (lista lunga e poco leggibile).
+
 Le decisioni sul frontend (Next.js, timeline, token) sono nella repository frontend, [`docs/05-decisioni.md`](https://github.com/il-tuo-username/shift-planner-frontend/blob/main/docs/05-decisioni.md).
