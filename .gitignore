@@ -1,0 +1,17 @@
+# Segreti
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Configurazione personale dell'assistente AI
+CLAUDE.local.md
+.claude/
+
+# Sistema / editor
+.DS_Store
+.vscode/
+.idea/
