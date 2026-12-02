@@ -46,7 +46,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
   *Fatto quando:* login con gli account demo funziona; `/me` senza token → 401 nel formato unico. *Test:* `tests/test_autenticazione.py`.
 - [x] **T08 · Proteggere le rotte** — `solo_responsabile` sulle rotte gestionali; fixture con i due token.
   *Fatto quando:* senza token 401, con token dipendente 403, con token responsabile 200. *Test:* `tests/test_permessi.py`.
-- [ ] **T09 · Indisponibilità** (US-05). *Test:* `tests/test_rotte_indisponibilita.py`.
+- [x] **T09 · Indisponibilità** (US-05). *Test:* `tests/test_rotte_indisponibilita.py`.
 - [ ] **T10 · Fabbisogno** (US-06) con `FABBISOGNO_SOVRAPPOSTO`. *Test:* `tests/test_rotte_fabbisogno.py`.
 
 ## Fase 3 · Turni e motore di validazione

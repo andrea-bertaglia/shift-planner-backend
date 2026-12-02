@@ -4,6 +4,7 @@ Formato:
     {"errore": {"codice": "MAIUSCOLO_CON_UNDERSCORE", "messaggio": "Frase in italiano.", "dettagli": {...}}}
 """
 
+from datetime import time
 from typing import Any
 
 from fastapi.responses import JSONResponse
@@ -55,6 +56,25 @@ def non_trovato(entita: str, id: int) -> ErroreApp:
     """
     codice, soggetto = ENTITA_NON_TROVATE[entita]
     return ErroreApp(404, codice, f"{soggetto} con id {id} non esiste.", {"id": id})
+
+
+# --- Orario non valido (422) ------------------------------------------------------------------------
+
+
+def orario_non_valido(inizio: time, fine: time) -> ErroreApp:
+    """Crea l'errore 422 per una fascia con fine ≤ inizio (indisponibilità, fabbisogno). Si usa con raise:
+
+        raise orario_non_valido(time(14), time(9))
+        →  422 ORARIO_NON_VALIDO "L'orario di fine (09:00) deve essere successivo all'inizio (14:00)."
+    """
+    testo_inizio = inizio.strftime("%H:%M")
+    testo_fine = fine.strftime("%H:%M")
+    return ErroreApp(
+        422,
+        "ORARIO_NON_VALIDO",
+        f"L'orario di fine ({testo_fine}) deve essere successivo all'inizio ({testo_inizio}).",
+        {"inizio": testo_inizio, "fine": testo_fine},
+    )
 
 
 # --- Errori HTTP "standard" (rotta inesistente, token mancante, ...) -------------------------------
