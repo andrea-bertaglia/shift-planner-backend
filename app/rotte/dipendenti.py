@@ -3,7 +3,7 @@
 Non esiste DELETE: i dipendenti non si cancellano mai, si disattivano con PATCH {"attivo": false}.
 Le rotte caricano e salvano i dati; le regole (matricola già usata, competenze inesistenti)
 le decide app/servizi/dipendenti.py.
-Autenticazione: arriva in T07/T08, per ora le rotte sono aperte.
+Permessi: tutte le rotte di questo file sono solo per il responsabile (dependencies= sul router).
 """
 
 from fastapi import APIRouter, Depends
@@ -11,12 +11,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dipendenze import solo_responsabile
 from app.errori import ErroreApp, non_trovato
 from app.modelli import Competenza, Dipendente
 from app.schemi import DipendenteCrea, DipendenteModifica, DipendenteRisposta
 from app.servizi.dipendenti import competenze_mancanti, nome_completo, trova_titolare_matricola
 
-router = APIRouter(prefix="/dipendenti", tags=["Dipendenti"])
+# dependencies=[Depends(solo_responsabile)]: il controllo vale per TUTTE le rotte del router,
+# anche quelle aggiunte in futuro, senza ripeterlo in ogni funzione (e senza rischiare di dimenticarlo).
+# Si usa dependencies= (e non un parametro della funzione) perché alle rotte non serve sapere chi è l'utente.
+router = APIRouter(prefix="/dipendenti", tags=["Dipendenti"], dependencies=[Depends(solo_responsabile)])
 
 
 def carica_dipendente(db: Session, dipendente_id: int) -> Dipendente:

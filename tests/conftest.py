@@ -4,6 +4,7 @@ I test usano SOLO il database `shift_planner_test`, mai quello di sviluppo.
 """
 
 from collections.abc import Iterator
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -14,8 +15,15 @@ from sqlalchemy.orm import Session
 from app.config import impostazioni
 from app.database import get_db
 from app.main import app
+from app.modelli import Dipendente, Utente
+from app.sicurezza import calcola_hash_password, crea_token
 
 SCHEMA_SQL = Path(__file__).parent.parent / "schema.sql"
+
+# Password dei due utenti di prova (come gli account demo del seed).
+PASSWORD = "demo1234"
+# L'hash si calcola una volta sola: argon2 è lento apposta e rifarlo in ogni test rallenterebbe pytest.
+PASSWORD_HASH = calcola_hash_password(PASSWORD)
 
 
 @pytest.fixture(scope="session")
@@ -60,3 +68,59 @@ def client(db: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = lambda: db
     yield TestClient(app)
     app.dependency_overrides.clear()  # rimettiamo l'app com'era, per non influenzare gli altri test
+
+
+# --- Utenti e token per i test dei permessi (T08) -----------------------------------------------------
+
+
+@pytest.fixture
+def responsabile(db: Session) -> Utente:
+    """Account del responsabile nel DB di test."""
+    utente = Utente(email="responsabile@demo.it", password_hash=PASSWORD_HASH, ruolo_accesso="responsabile")
+    db.add(utente)
+    db.commit()
+    return utente
+
+
+@pytest.fixture
+def utente_dipendente(db: Session) -> Utente:
+    """Account del dipendente Mario Rossi (matricola D001) nel DB di test."""
+    mario = Dipendente(matricola="D001", nome="Mario", cognome="Rossi", monte_ore=Decimal(40))
+    utente = Utente(
+        email="mario.rossi@demo.it", password_hash=PASSWORD_HASH, ruolo_accesso="dipendente", dipendente=mario
+    )
+    db.add(utente)
+    db.commit()
+    return utente
+
+
+@pytest.fixture
+def token_responsabile(responsabile: Utente) -> str:
+    # Creiamo il token direttamente (come fa /login), senza passare dalla rotta: è più veloce.
+    return crea_token(responsabile.id, responsabile.ruolo_accesso)
+
+
+@pytest.fixture
+def token_dipendente(utente_dipendente: Utente) -> str:
+    return crea_token(utente_dipendente.id, utente_dipendente.ruolo_accesso)
+
+
+def intestazione(token: str) -> dict[str, str]:
+    """Header HTTP con il token, es. client.get("/me", headers=intestazione(token))."""
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def client_responsabile(client: TestClient, token_responsabile: str) -> TestClient:
+    """Client che manda in automatico il token del responsabile in ogni richiesta.
+
+    Dipende da `client`, così il DB di test è già collegato (dependency_overrides).
+    È un TestClient nuovo e separato: in un test si possono usare insieme client_responsabile e client_dipendente.
+    """
+    return TestClient(app, headers=intestazione(token_responsabile))
+
+
+@pytest.fixture
+def client_dipendente(client: TestClient, token_dipendente: str) -> TestClient:
+    """Client che manda in automatico il token del dipendente Mario Rossi."""
+    return TestClient(app, headers=intestazione(token_dipendente))

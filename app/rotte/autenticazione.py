@@ -4,7 +4,8 @@ Come funziona il login:
 1. il client manda email e password a POST /login;
 2. se sono giuste riceve un token JWT (valido 8 ore);
 3. nelle richieste successive lo rimanda nell'header "Authorization: Bearer <token>";
-4. GET /me (e, da T08, tutte le rotte protette) usa Depends(utente_corrente) per sapere chi è.
+4. GET /me usa Depends(utente_corrente) per sapere chi è (qualunque ruolo); le rotte gestionali usano
+   solo_responsabile (vedi app/dipendenze.py).
 """
 
 from fastapi import APIRouter, Depends

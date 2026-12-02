@@ -59,3 +59,27 @@ def utente_corrente(
     if utente is None:  # token valido ma l'account nel frattempo è stato cancellato (es. seed rilanciato)
         raise non_autenticato()
     return utente
+
+
+# --- Controllo del ruolo (T08) ----------------------------------------------------------------------
+# Catena di Depends: solo_responsabile chiede a FastAPI l'utente con Depends(utente_corrente).
+# Quindi FastAPI esegue PRIMA utente_corrente (token assente o non valido -> 401) e POI il controllo del ruolo
+# (ruolo sbagliato -> 403). 401 = "non so chi sei", 403 = "so chi sei, ma non puoi farlo".
+
+
+def permesso_negato() -> ErroreApp:
+    return ErroreApp(403, "PERMESSO_NEGATO", "Non hai i permessi per questa operazione.")
+
+
+def solo_responsabile(utente: Utente = Depends(utente_corrente)) -> Utente:
+    """Lascia passare solo il responsabile; un dipendente riceve 403 PERMESSO_NEGATO."""
+    if utente.ruolo_accesso != "responsabile":
+        raise permesso_negato()
+    return utente
+
+
+def solo_dipendente(utente: Utente = Depends(utente_corrente)) -> Utente:
+    """Lascia passare solo un dipendente (servirà per GET /me/turni); il responsabile riceve 403."""
+    if utente.ruolo_accesso != "dipendente":
+        raise permesso_negato()
+    return utente
