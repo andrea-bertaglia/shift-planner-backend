@@ -39,8 +39,10 @@ class Dipendente(Base):
     monte_ore: Mapped[Decimal] = mapped_column(Numeric(5, 2))
     attivo: Mapped[bool] = mapped_column(default=True, server_default="true")
 
-    # Lista delle competenze del dipendente, letta passando dalla tabella ponte
-    competenze: Mapped[list["Competenza"]] = relationship(secondary=dipendenti_competenze)
+    # Lista delle competenze del dipendente, letta passando dalla tabella ponte, in ordine alfabetico
+    competenze: Mapped[list["Competenza"]] = relationship(
+        secondary=dipendenti_competenze, order_by="Competenza.nome"
+    )
     indisponibilita: Mapped[list["Indisponibilita"]] = relationship(back_populates="dipendente")
 
 

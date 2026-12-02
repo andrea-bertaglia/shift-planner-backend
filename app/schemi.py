@@ -3,9 +3,10 @@
 Se i dati in ingresso non rispettano questi limiti, FastAPI risponde da solo con 422 DATI_NON_VALIDI.
 """
 
+from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 # Nome di una competenza: gli spazi all'inizio e alla fine vengono tolti, poi deve restare almeno 1 carattere.
 # Così "" e "   " sono rifiutati con 422.
@@ -32,3 +33,59 @@ class CompetenzaRisposta(BaseModel):
 
     id: int
     nome: str
+
+
+# --- Dipendenti (US-02, US-03) ----------------------------------------------------------------------
+
+# Testo obbligatorio (matricola, nome, cognome): spazi ai bordi tolti, poi almeno 1 carattere.
+TestoObbligatorio = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+# Matricola: spazi ai bordi tolti e tutto in MAIUSCOLO, così "d001" diventa "D001"
+# e il controllo MATRICOLA_GIA_USATA la riconosce come uguale a quella già salvata.
+Matricola = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, min_length=1)]
+
+# Monte ore settimanale: almeno 0 (regola di US-03) e al massimo 999.99, il limite della colonna NUMERIC(5,2).
+# Decimal e non float: 37.5 ore restano esattamente 37.5.
+MonteOre = Annotated[Decimal, Field(ge=0, le=Decimal("999.99"))]
+
+
+class DipendenteCrea(BaseModel):
+    """Corpo di POST /dipendenti, es.
+    {"matricola": "D021", "nome": "Sara", "cognome": "Bianchi", "monte_ore": 24, "competenze_ids": [2]}
+    """
+
+    matricola: Matricola
+    nome: TestoObbligatorio
+    cognome: TestoObbligatorio
+    monte_ore: MonteOre
+    competenze_ids: list[int] = []  # facoltativo: senza competenze se assente
+
+
+class DipendenteModifica(BaseModel):
+    """Corpo di PATCH /dipendenti/{id}: i campi assenti restano invariati.
+
+    `competenze_ids`, se presente, sostituisce l'intero elenco ([] = nessuna competenza).
+    Disattivare un dipendente = {"attivo": false}.
+    """
+
+    matricola: Matricola | None = None
+    nome: TestoObbligatorio | None = None
+    cognome: TestoObbligatorio | None = None
+    monte_ore: MonteOre | None = None
+    attivo: bool | None = None
+    competenze_ids: list[int] | None = None
+
+
+class DipendenteRisposta(BaseModel):
+    """Un dipendente nelle risposte (oggetto `Dipendente` di docs/03-api.md)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    matricola: str
+    nome: str
+    cognome: str
+    # float nella risposta: un Decimal finirebbe nel JSON come testo ("40.00"), il frontend vuole un numero.
+    monte_ore: float
+    attivo: bool
+    competenze: list[CompetenzaRisposta]
