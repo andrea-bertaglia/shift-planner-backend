@@ -53,7 +53,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
 
 - [x] **T11 · Servizi sul tempo** — `servizi/tempo.py`. Solo funzioni pure.
   *Test:* `tests/test_tempo.py` (adiacenti, sovrapposti, mezzanotte, cambio ora).
-- [ ] **T12 · Validazione del singolo turno** — `servizi/problemi.py`, `servizi/validazione.controlla_turno`.
+- [x] **T12 · Validazione del singolo turno** — `servizi/problemi.py`, `servizi/validazione.controlla_turno`.
   *Test:* `tests/test_validazione.py` (tutti i bloccanti, indisponibilità, non assegnato).
 - [ ] **T13 · Ore e copertura** — `riepilogo_ore.py`, `copertura.py`, `controlla_settimana`.
   *Test:* `tests/test_riepilogo_ore.py`, `tests/test_copertura.py`.

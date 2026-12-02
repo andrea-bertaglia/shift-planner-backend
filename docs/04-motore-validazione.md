@@ -41,7 +41,7 @@ class Problema:
 | Codice | Quando | Esempio di messaggio |
 |---|---|---|
 | `ORARIO_NON_VALIDO` | `fine <= inizio` | "L'orario di fine (09:00) deve essere successivo all'inizio (14:00)." |
-| `DURATA_ECCESSIVA` | durata > 8 ore | "Il turno dura 9 ore: il massimo consentito è 8." |
+| `DURATA_ECCESSIVA` | durata > 8 ore | "Il turno di lunedì 07/12 dalle 09:00 alle 18:00 dura 9 ore: il massimo consentito è 8." |
 | `TURNO_SOVRAPPOSTO` | lo stesso dipendente ha già un turno che si sovrappone | "Mario Rossi (D001) ha già un turno lunedì 07/12 dalle 09:00 alle 14:00." |
 | `DIPENDENTE_INATTIVO` | il dipendente assegnato ha `attivo = false` | "Luca Verdi (D007) non è più attivo e non può ricevere turni." |
 | `COMPETENZA_NON_POSSEDUTA` | il dipendente non ha la competenza del turno | "Mario Rossi (D001) non ha la competenza Cucina." |
