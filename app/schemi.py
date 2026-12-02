@@ -89,3 +89,46 @@ class DipendenteRisposta(BaseModel):
     monte_ore: float
     attivo: bool
     competenze: list[CompetenzaRisposta]
+
+
+# --- Accesso (US-01) --------------------------------------------------------------------------------
+
+
+class LoginRichiesta(BaseModel):
+    """Corpo di POST /login, es. {"email": "responsabile@demo.it", "password": "demo1234"}."""
+
+    email: str
+    password: str
+
+
+class DipendenteBreve(BaseModel):
+    """Il dipendente collegato a un account: {"id": 1, "matricola": "D001", "nome": "Mario", "cognome": "Rossi"}."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    matricola: str
+    nome: str
+    cognome: str
+
+
+class UtenteRisposta(BaseModel):
+    """L'utente collegato, in POST /login e GET /me. `dipendente` è null per il responsabile.
+
+    Non contiene mai password_hash: la risposta ha solo i campi elencati qui.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+    ruolo_accesso: str
+    dipendente: DipendenteBreve | None
+
+
+class LoginRisposta(BaseModel):
+    """Risposta di POST /login: token in formato standard OAuth2 più i dati dell'utente (D14)."""
+
+    access_token: str
+    token_type: str = "bearer"
+    utente: UtenteRisposta

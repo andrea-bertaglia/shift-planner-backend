@@ -5,7 +5,7 @@ Uso, dalla root della repository con il .venv attivo:
     python seed.py
 
 Il seed si può rilanciare quante volte si vuole: prima svuota tutte le tabelle, poi le ripopola.
-Gli account (password con pwdlib) si aggiungono nel task T07.
+Account demo (password `demo1234`, salvata come hash): responsabile@demo.it e mario.rossi@demo.it (D001).
 
 La settimana demo è quella corrente e contiene APPOSTA quattro problemi, così la demo mostra subito gli avvisi:
   1. indisponibilità violata: Sara Esposito (D003) lavora mercoledì sera, ma il mercoledì 18-23 non è disponibile;
@@ -22,7 +22,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.modelli import Competenza, Dipendente, Fabbisogno, Indisponibilita, Settimana, Turno
+from app.modelli import Competenza, Dipendente, Fabbisogno, Indisponibilita, Settimana, Turno, Utente
+from app.sicurezza import calcola_hash_password
 
 ROMA = ZoneInfo("Europe/Rome")
 
@@ -53,6 +54,14 @@ DIPENDENTI = [
     ("D018", "Sofia", "Lombardi", 24, ["Sala", "Cassa"], True),
     ("D019", "Federico", "Moretti", 20, ["Cassa", "Cucina", "Sala"], True),
     ("D020", "Giorgia", "Barbieri", 20, ["Sala"], True),
+]
+
+# Account per il login: (email, ruolo di accesso, matricola del dipendente collegato o None).
+# Password uguale per tutti, SOLO per la demo (è scritta anche nel README).
+PASSWORD_DEMO = "demo1234"
+ACCOUNT = [
+    ("responsabile@demo.it", "responsabile", None),
+    ("mario.rossi@demo.it", "dipendente", "D001"),
 ]
 
 # Fasce ricorrenti in cui il dipendente NON lavora: (matricola, giorno, inizio, fine)
@@ -148,6 +157,18 @@ def crea_dipendenti(db: Session, competenze: dict[str, Competenza]) -> dict[str,
     return dipendenti
 
 
+def crea_account(db: Session, dipendenti: dict[str, Dipendente]) -> None:
+    """Crea gli account demo. Nel DB va solo l'hash della password, mai la password in chiaro."""
+    password_hash = calcola_hash_password(PASSWORD_DEMO)
+    for email, ruolo, matricola in ACCOUNT:
+        db.add(Utente(
+            email=email,
+            password_hash=password_hash,
+            ruolo_accesso=ruolo,
+            dipendente=dipendenti[matricola] if matricola else None,
+        ))
+
+
 def crea_indisponibilita(db: Session, dipendenti: dict[str, Dipendente]) -> None:
     for matricola, giorno, inizio, fine in INDISPONIBILITA:
         db.add(Indisponibilita(dipendente=dipendenti[matricola], giorno_settimana=giorno, inizio=inizio, fine=fine))
@@ -193,6 +214,7 @@ def popola(db: Session) -> None:
     svuota_tabelle(db)
     competenze = crea_competenze(db)
     dipendenti = crea_dipendenti(db, competenze)
+    crea_account(db, dipendenti)
     crea_indisponibilita(db, dipendenti)
     crea_fabbisogno(db, competenze)
     crea_settimana_demo(db, competenze, dipendenti)
@@ -202,7 +224,7 @@ def popola(db: Session) -> None:
 def main() -> None:
     with SessionLocal() as db:
         popola(db)
-    print(f"Seed completato: {len(DIPENDENTI)} dipendenti, {len(TURNI_DEMO)} turni "
+    print(f"Seed completato: {len(DIPENDENTI)} dipendenti, {len(ACCOUNT)} account, {len(TURNI_DEMO)} turni "
           f"nella settimana demo del {lunedi_corrente():%d/%m/%Y}.")
 
 

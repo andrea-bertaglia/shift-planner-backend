@@ -42,7 +42,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
 
 ## Fase 2 · Login e anagrafica completa
 
-- [ ] **T07 · Login JWT** (US-01) — `sicurezza.py` (pwdlib, pyjwt), `dipendenze.py`, `rotte/autenticazione.py` (`/login`, `/me`), password nel seed.
+- [x] **T07 · Login JWT** (US-01) — `sicurezza.py` (pwdlib, pyjwt), `dipendenze.py`, `rotte/autenticazione.py` (`/login`, `/me`), password nel seed.
   *Fatto quando:* login con gli account demo funziona; `/me` senza token → 401 nel formato unico. *Test:* `tests/test_autenticazione.py`.
 - [ ] **T08 · Proteggere le rotte** — `solo_responsabile` sulle rotte gestionali; fixture con i due token.
   *Fatto quando:* senza token 401, con token dipendente 403, con token responsabile 200. *Test:* `tests/test_permessi.py`.

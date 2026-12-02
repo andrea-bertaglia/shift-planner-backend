@@ -3,7 +3,8 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.modelli import Competenza, Dipendente, Fabbisogno, Indisponibilita, Settimana, Turno
+from app.modelli import Competenza, Dipendente, Fabbisogno, Indisponibilita, Settimana, Turno, Utente
+from app.sicurezza import verifica_password
 from seed import lunedi_corrente, popola
 
 
@@ -64,4 +65,21 @@ def test_seed_si_puo_rilanciare(db: Session) -> None:
 
     assert conta(db, Dipendente) == 20
     assert conta(db, Settimana) == 1
+    assert conta(db, Utente) == 2  # anche gli account vengono ricreati, non duplicati
     assert db.scalars(select(Dipendente.id).where(Dipendente.matricola == "D001")).one() == 1
+
+
+def test_seed_crea_gli_account_demo_con_password_in_hash(db: Session) -> None:
+    popola(db)
+
+    responsabile = db.scalars(select(Utente).where(Utente.email == "responsabile@demo.it")).one()
+    assert responsabile.ruolo_accesso == "responsabile"
+    assert responsabile.dipendente is None
+
+    mario = db.scalars(select(Utente).where(Utente.email == "mario.rossi@demo.it")).one()
+    assert mario.ruolo_accesso == "dipendente"
+    assert mario.dipendente.matricola == "D001"
+
+    for utente in (responsabile, mario):
+        assert utente.password_hash != "demo1234"  # mai in chiaro
+        assert verifica_password("demo1234", utente.password_hash)
