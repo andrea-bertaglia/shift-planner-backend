@@ -74,6 +74,14 @@ def in_ora_italiana(momento: datetime) -> datetime:
     return momento.astimezone(timezone.utc).astimezone(ROMA)
 
 
+def in_utc(momento: datetime) -> datetime:
+    """Lo stesso istante in UTC. I datetime senza fuso sono intesi in ora italiana (come in `in_ora_italiana`).
+
+    Si usa per confrontare istanti (sovrapposizioni, copertura): vedi il commento in cima a validazione.py.
+    """
+    return in_ora_italiana(momento).astimezone(timezone.utc)
+
+
 def limiti_settimana(data_inizio: date) -> tuple[datetime, datetime]:
     """Inizio e fine della settimana che parte da `data_inizio`, in ora italiana: [lunedì 00:00, lunedì dopo 00:00).
 

@@ -52,7 +52,7 @@ class Problema:
 |---|---|---|
 | `DIPENDENTE_INDISPONIBILE` | il turno si sovrappone a una sua indisponibilità | "Mario Rossi (D001) non è disponibile il martedì dalle 14:00 alle 18:00." |
 | `MONTE_ORE_SUPERATO` | ore pianificate nella settimana > monte ore | "Mario Rossi (D001) ha 43 ore pianificate su 40 di contratto (+3)." |
-| `COPERTURA_INSUFFICIENTE` | in uno slot ci sono meno persone del minimo | "Lunedì 07/12 dalle 12:00 alle 13:30 in Cucina ci sono 1 persone su 2 richieste." |
+| `COPERTURA_INSUFFICIENTE` | in uno slot ci sono meno persone del minimo | "Lunedì 07/12 dalle 12:00 alle 13:30 in Cucina c'è 1 persona su 2 richieste." |
 | `TURNO_NON_ASSEGNATO` | `dipendente_id` è null | "Turno di Cassa lunedì 07/12 09:00–14:00 ancora da assegnare." |
 | `RIPOSO_INSUFFICIENTE` *(estensione)* | meno di 11 ore tra due turni dello stesso dipendente | "Mario Rossi (D001) ha solo 8 ore di riposo tra domenica e lunedì." |
 
@@ -89,9 +89,17 @@ class Problema:
    **coprono tutto lo slot** (`turno.inizio <= slot.inizio and turno.fine >= slot.fine`).
 3. Se `presenti < minimo` → slot scoperto.
 4. Unire gli slot scoperti consecutivi (stesso giorno e competenza) in un unico problema
-   `COPERTURA_INSUFFICIENTE`.
+   `COPERTURA_INSUFFICIENTE`. Si uniscono solo se hanno anche gli stessi `minimo` e `presenti`: con presenti
+   diversi (12:00–13:00 0 su 2, 13:00–15:00 1 su 2) restano due avvisi, così ogni messaggio dice un numero vero.
 
 I turni non assegnati non contano per la copertura (generano già il loro avviso).
+I confronti si fanno in UTC. Una fascia non multipla di 30 minuti (12:00–12:45) ha l'ultimo slot più corto.
+
+## Riepilogo ore
+
+Contano le ore reali (`durata_ore`) dei turni **assegnati** che iniziano nella settimana. Nel riepilogo compaiono
+tutti i dipendenti **attivi** (anche con 0 ore) più gli inattivi che hanno comunque turni nella settimana, in ordine
+di matricola. `MONTE_ORE_SUPERATO` scatta solo se `ore_pianificate > monte_ore` (raggiunto esattamente = ok).
 
 ## Funzioni previste
 
@@ -107,7 +115,8 @@ def controlla_turno(turno, dipendente, altri_turni_dipendente, indisponibilita) 
 def controlla_settimana(turni, dipendenti, indisponibilita, fabbisogno, data_inizio) -> list[Problema]
 
 # servizi/riepilogo_ore.py
-def calcola_riepilogo_ore(turni, dipendenti) -> list[RigaOre]
+def calcola_riepilogo_ore(turni, dipendenti, data_inizio) -> list[RigaOre]   # data_inizio: quali turni sono della settimana
+def problemi_monte_ore(riepilogo: list[RigaOre]) -> list[Problema]
 
 # servizi/copertura.py
 def calcola_copertura(turni, fabbisogno, data_inizio) -> list[SlotCopertura]
@@ -118,6 +127,11 @@ def problemi_copertura(slot: list[SlotCopertura]) -> list[Problema]
 + non assegnato); `controlla_settimana` riusa `controlla_turno` su tutti i turni e aggiunge monte ore e copertura
 (usato da `GET /settimane/{data}` e dalla pubblicazione). Dopo il salvataggio di un turno gli avvisi di
 monte ore e copertura che lo riguardano si ottengono rieseguendo `controlla_settimana` e filtrando per dipendente.
+
+`controlla_settimana` restituisce solo la lista dei problemi, in quest'ordine: problemi dei singoli turni (per inizio
+del turno), poi `MONTE_ORE_SUPERATO` (per matricola), poi `COPERTURA_INSUFFICIENTE` (per giorno, competenza, orario).
+Controlla solo i turni che iniziano nella settimana; quelli a cavallo passati in ingresso servono per sovrapposizioni
+e copertura. Per mostrare riepilogo e copertura la rotta chiama anche `calcola_riepilogo_ore` e `calcola_copertura`.
 
 ## Test obbligatori (`tests/test_validazione.py`, `test_copertura.py`, `test_tempo.py`)
 

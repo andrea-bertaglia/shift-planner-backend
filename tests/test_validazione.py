@@ -1,4 +1,4 @@
-"""Test di controlla_turno (app/servizi/validazione.py) e dei piccoli aiuti di app/servizi/problemi.py.
+"""Test di controlla_turno e controlla_settimana (app/servizi/validazione.py) e degli aiuti di app/servizi/problemi.py.
 
 Niente DB: turni, dipendenti e indisponibilità sono oggetti modello creati in memoria e mai salvati
 (come in test_fabbisogno.py). Sono gli stessi oggetti che la rotta passerà dopo averli letti dal DB,
@@ -7,13 +7,17 @@ quindi i test usano esattamente gli attributi veri (`attivo`, `competenze`, `com
 I test controllano `codice` e `gravita`, non il testo (docs/08), tranne uno sul formato di TURNO_SOVRAPPOSTO.
 """
 
-from datetime import datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 
-from app.modelli import Competenza, Dipendente, Indisponibilita, Turno
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.modelli import Competenza, Dipendente, Fabbisogno, Indisponibilita, Settimana, Turno
 from app.servizi.problemi import bloccanti, ore
 from app.servizi.tempo import ROMA
-from app.servizi.validazione import controlla_turno
+from app.servizi.validazione import controlla_settimana, controlla_turno
+from seed import popola
 
 CASSA = Competenza(id=1, nome="Cassa")
 CUCINA = Competenza(id=2, nome="Cucina")
@@ -244,3 +248,98 @@ def test_ore_senza_zeri_inutili_e_con_la_virgola() -> None:
     assert ore(Decimal("9.00")) == "9"
     assert ore(Decimal("8.50")) == "8,5"
     assert ore(Decimal("10.00")) == "10"
+
+
+# --- controlla_settimana ----------------------------------------------------------------------------------
+
+SETTIMANA = date(2026, 12, 7)
+
+
+def test_settimana_vuota_nessun_problema() -> None:
+    assert controlla_settimana([], [dipendente()], [], [], SETTIMANA) == []
+
+
+def test_settimana_ordine_turni_poi_monte_ore_poi_copertura() -> None:
+    mario = dipendente()
+    mario.monte_ore = Decimal(8)
+    # Martedì 08/12 09:00–14:00 e lunedì 07/12 09:00–14:00: 10 ore su 8. Il lunedì è indisponibile 08:00–10:00.
+    martedi = turno(roma(2026, 12, 8, 9), roma(2026, 12, 8, 14), id=2)
+    lunedi = turno(roma(2026, 12, 7, 9), roma(2026, 12, 7, 14), id=1)
+    da_assegnare = turno(roma(2026, 12, 7, 15), roma(2026, 12, 7, 18), id=3)
+    da_assegnare.dipendente_id = None
+    cucina_lunedi = Fabbisogno(competenza_id=CUCINA.id, competenza=CUCINA, giorno_settimana=LUNEDI,
+                               inizio=time(12), fine=time(13), minimo=1)
+
+    problemi = controlla_settimana([martedi, lunedi, da_assegnare], [mario],
+                                   [indisponibile(LUNEDI, time(8), time(10))], [cucina_lunedi], SETTIMANA)
+
+    assert [(p.codice, p.turno_id) for p in problemi] == [
+        ("DIPENDENTE_INDISPONIBILE", 1),  # i turni in ordine di inizio: lunedì 09:00...
+        ("TURNO_NON_ASSEGNATO", 3),  # ...lunedì 15:00...
+        ("MONTE_ORE_SUPERATO", None),  # poi il monte ore...
+        ("COPERTURA_INSUFFICIENTE", None),  # ...e infine la copertura
+    ]
+
+
+def test_settimana_controlla_solo_i_turni_che_iniziano_nella_settimana() -> None:
+    # Il turno domenica 06/12 21:00 → lunedì 07/12 06:00 è della settimana prima: non si controlla (niente
+    # DURATA_ECCESSIVA, anche se dura 9 ore), ma serve come "vicino" per la sovrapposizione con lunedì 01:00.
+    vicino = turno(roma(2026, 12, 6, 21), roma(2026, 12, 7, 6), id=1)
+    lunedi_notte = turno(roma(2026, 12, 7, 1), roma(2026, 12, 7, 5), id=2)
+
+    problemi = controlla_settimana([vicino, lunedi_notte], [dipendente()], [], [], SETTIMANA)
+
+    assert [(p.codice, p.turno_id) for p in problemi] == [("TURNO_SOVRAPPOSTO", 2)]
+    assert problemi[0].dettagli["turno_in_conflitto_id"] == 1
+
+
+def test_settimana_indisponibilita_e_turni_di_un_altro_dipendente_non_contano() -> None:
+    giulia = Dipendente(id=2, matricola="D002", nome="Giulia", cognome="Bianchi", monte_ore=Decimal(30),
+                        attivo=True, competenze=[CASSA])
+    di_mario = turno(roma(2026, 12, 7, 9), roma(2026, 12, 7, 14), id=1)
+    di_giulia = turno(roma(2026, 12, 7, 9), roma(2026, 12, 7, 14), id=2)
+    di_giulia.dipendente_id = 2
+    indisponibilita_giulia = Indisponibilita(id=60, dipendente_id=2, giorno_settimana=MARTEDI,
+                                             inizio=time(9), fine=time(10))
+
+    problemi = controlla_settimana([di_mario, di_giulia], [dipendente(), giulia],
+                                   [indisponibilita_giulia], [], SETTIMANA)
+
+    assert problemi == []  # stesso orario ma dipendenti diversi: nessuna sovrapposizione
+
+
+def test_settimana_demo_del_seed_ha_esattamente_i_4_problemi_voluti(db: Session) -> None:
+    """Integrazione: i dati veri del seed, letti dal DB di test, passati al motore come farà la rotta (T14)."""
+    popola(db)
+    settimana = db.scalars(select(Settimana)).one()
+
+    problemi = controlla_settimana(
+        turni=list(db.scalars(select(Turno))),
+        dipendenti=list(db.scalars(select(Dipendente))),
+        indisponibilita=list(db.scalars(select(Indisponibilita))),
+        fabbisogno=list(db.scalars(select(Fabbisogno))),
+        data_inizio=settimana.data_inizio,
+    )
+
+    assert bloccanti(problemi) == []
+    assert [p.codice for p in problemi] == [
+        "DIPENDENTE_INDISPONIBILE", "TURNO_NON_ASSEGNATO", "MONTE_ORE_SUPERATO", "COPERTURA_INSUFFICIENTE",
+    ]
+    indisponibilita_mercoledi, non_assegnato, monte_ore, copertura = problemi
+
+    sara = db.scalars(select(Dipendente).where(Dipendente.matricola == "D003")).one()
+    assert indisponibilita_mercoledi.dipendente_id == sara.id
+    assert indisponibilita_mercoledi.dettagli["data"] == (settimana.data_inizio + timedelta(days=2)).isoformat()  # mercoledì
+
+    turno_sabato = db.get(Turno, non_assegnato.turno_id)
+    assert turno_sabato.competenza.nome == "Sala"
+    assert turno_sabato.inizio.astimezone(ROMA).weekday() == 5  # sabato
+    assert turno_sabato.inizio.astimezone(ROMA).hour == 18  # sera
+
+    mario = db.scalars(select(Dipendente).where(Dipendente.matricola == "D001")).one()
+    assert monte_ore.dipendente_id == mario.id
+    assert monte_ore.dettagli == {"ore_pianificate": 45, "monte_ore": 40}
+
+    assert copertura.dettagli["data"] == (settimana.data_inizio + timedelta(days=6)).isoformat()  # domenica
+    assert (copertura.dettagli["inizio"], copertura.dettagli["fine"]) == ("12:00", "15:00")  # pranzo
+    assert db.get(Competenza, copertura.dettagli["competenza_id"]).nome == "Cucina"

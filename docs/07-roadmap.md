@@ -55,7 +55,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
   *Test:* `tests/test_tempo.py` (adiacenti, sovrapposti, mezzanotte, cambio ora).
 - [x] **T12 · Validazione del singolo turno** — `servizi/problemi.py`, `servizi/validazione.controlla_turno`.
   *Test:* `tests/test_validazione.py` (tutti i bloccanti, indisponibilità, non assegnato).
-- [ ] **T13 · Ore e copertura** — `riepilogo_ore.py`, `copertura.py`, `controlla_settimana`.
+- [x] **T13 · Ore e copertura** — `riepilogo_ore.py`, `copertura.py`, `controlla_settimana`.
   *Test:* `tests/test_riepilogo_ore.py`, `tests/test_copertura.py`.
 - [ ] **T14 · Settimane** — `POST/GET /settimane`, `GET /settimane/{data_inizio}` con turni, problemi, ore, copertura.
   *Test:* `tests/test_rotte_settimane.py`.
