@@ -147,6 +147,55 @@ class IndisponibilitaRisposta(BaseModel):
     fine: OrarioRisposta
 
 
+# --- Fabbisogno (US-06) ----------------------------------------------------------------------------
+
+# Numero minimo di persone che servono nella fascia: 0 o più (minimo -1 → 422 DATI_NON_VALIDI).
+Minimo = Annotated[int, Field(ge=0)]
+
+
+class FabbisognoCrea(BaseModel):
+    """Corpo di POST /fabbisogno, es.
+    {"giorno_settimana": 0, "inizio": "12:00", "fine": "15:00", "competenza_id": 2, "minimo": 2}
+
+    I controlli che servono il DB o più campi insieme li fa la rotta: competenza esistente (404),
+    fine > inizio (422 ORARIO_NON_VALIDO), nessuna sovrapposizione (409 FABBISOGNO_SOVRAPPOSTO).
+    """
+
+    giorno_settimana: GiornoSettimana
+    inizio: OrarioRichiesta
+    fine: OrarioRichiesta
+    competenza_id: int
+    minimo: Minimo
+
+
+class FabbisognoModifica(BaseModel):
+    """Corpo di PATCH /fabbisogno/{id}: i campi assenti restano invariati."""
+
+    giorno_settimana: GiornoSettimana | None = None
+    inizio: OrarioRichiesta | None = None
+    fine: OrarioRichiesta | None = None
+    competenza_id: int | None = None
+    minimo: Minimo | None = None
+
+
+class FabbisognoRisposta(BaseModel):
+    """Una riga nelle risposte:
+    {"id": 3, "giorno_settimana": 0, "inizio": "12:00", "fine": "15:00", "competenza": {"id": 2, "nome": "Cucina"}, "minimo": 2}
+
+    In ingresso si manda `competenza_id`, in uscita c'è l'oggetto `competenza` completo (preso dalla relationship),
+    così il frontend può mostrare il nome senza una seconda chiamata.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    giorno_settimana: int
+    inizio: OrarioRisposta
+    fine: OrarioRisposta
+    competenza: CompetenzaRisposta
+    minimo: int
+
+
 # --- Accesso (US-01) --------------------------------------------------------------------------------
 
 
