@@ -1,51 +1,15 @@
 """Test del login (US-01): app/sicurezza.py, app/dipendenze.py e rotte POST /login e GET /me."""
 
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
 
 import jwt
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
 from app.config import impostazioni
-from app.modelli import Dipendente, Utente
+from app.modelli import Utente
 from app.sicurezza import ALGORITMO_JWT, calcola_hash_password, crea_token, leggi_token, verifica_password
-
-PASSWORD = "demo1234"
-
-
-# --- Dati di partenza -------------------------------------------------------------------------------
-
-
-@pytest.fixture
-def responsabile(db: Session) -> Utente:
-    utente = Utente(
-        email="responsabile@demo.it",
-        password_hash=calcola_hash_password(PASSWORD),
-        ruolo_accesso="responsabile",
-    )
-    db.add(utente)
-    db.commit()
-    return utente
-
-
-@pytest.fixture
-def utente_dipendente(db: Session) -> Utente:
-    mario = Dipendente(matricola="D001", nome="Mario", cognome="Rossi", monte_ore=Decimal(40))
-    utente = Utente(
-        email="mario.rossi@demo.it",
-        password_hash=calcola_hash_password(PASSWORD),
-        ruolo_accesso="dipendente",
-        dipendente=mario,
-    )
-    db.add(utente)
-    db.commit()
-    return utente
-
-
-def intestazione(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
+from tests.conftest import PASSWORD, intestazione
 
 
 def codice_errore(risposta) -> str:

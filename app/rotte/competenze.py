@@ -1,7 +1,7 @@
 """Rotte delle competenze (US-04): elenco, creazione, modifica, eliminazione.
 
 Le rotte caricano e salvano i dati; le regole (nome duplicato, competenza in uso) le decide app/servizi/competenze.py.
-Autenticazione: arriva in T07/T08, per ora le rotte sono aperte.
+Permessi: tutte le rotte di questo file sono solo per il responsabile (dependencies= sul router).
 """
 
 from fastapi import APIRouter, Depends, Response
@@ -9,13 +9,17 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.dipendenze import solo_responsabile
 from app.errori import ErroreApp, non_trovato
 from app.modelli import Competenza, Fabbisogno, Turno, dipendenti_competenze
 from app.schemi import CompetenzaCrea, CompetenzaModifica, CompetenzaRisposta
 from app.servizi.competenze import descrivi_utilizzi, trova_omonima
 
 # APIRouter è un "pezzo" di app: raccoglie le rotte di un argomento; main.py lo aggiunge con include_router.
-router = APIRouter(prefix="/competenze", tags=["Competenze"])
+# dependencies=[Depends(solo_responsabile)]: il controllo vale per TUTTE le rotte del router,
+# anche quelle aggiunte in futuro, senza ripeterlo in ogni funzione (e senza rischiare di dimenticarlo).
+# Si usa dependencies= (e non un parametro della funzione) perché alle rotte non serve sapere chi è l'utente.
+router = APIRouter(prefix="/competenze", tags=["Competenze"], dependencies=[Depends(solo_responsabile)])
 
 
 def carica_competenza(db: Session, competenza_id: int) -> Competenza:
