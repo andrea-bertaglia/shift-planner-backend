@@ -36,6 +36,27 @@ def risposta_errore(
     return JSONResponse(status_code=status, content=contenuto, headers=headers)
 
 
+# --- Risorsa non trovata (404) ----------------------------------------------------------------------
+
+# Entità → (codice dell'errore, inizio della frase). Articolo e genere cambiano: "Il dipendente", "La competenza"...
+ENTITA_NON_TROVATE: dict[str, tuple[str, str]] = {
+    "dipendente": ("DIPENDENTE_NON_TROVATO", "Il dipendente"),
+    "competenza": ("COMPETENZA_NON_TROVATA", "La competenza"),
+    "indisponibilita": ("INDISPONIBILITA_NON_TROVATA", "L'indisponibilità"),
+    "fabbisogno": ("FABBISOGNO_NON_TROVATO", "La riga di fabbisogno"),
+    "turno": ("TURNO_NON_TROVATO", "Il turno"),
+}
+
+
+def non_trovato(entita: str, id: int) -> ErroreApp:
+    """Crea l'errore 404 per una risorsa cercata per id. Si usa con raise:
+
+        raise non_trovato("competenza", 7)  →  404 COMPETENZA_NON_TROVATA "La competenza con id 7 non esiste."
+    """
+    codice, soggetto = ENTITA_NON_TROVATE[entita]
+    return ErroreApp(404, codice, f"{soggetto} con id {id} non esiste.", {"id": id})
+
+
 # --- Errori HTTP "standard" (rotta inesistente, token mancante, ...) -------------------------------
 
 # Codice HTTP → (codice dell'errore, messaggio per l'utente).

@@ -7,10 +7,13 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
 from app.config import impostazioni
+from app.database import get_db
+from app.main import app
 
 SCHEMA_SQL = Path(__file__).parent.parent / "schema.sql"
 
@@ -43,3 +46,17 @@ def db(engine_test: Engine) -> Iterator[Session]:
         sessione.close()
         transazione.rollback()
         connessione.close()
+
+
+@pytest.fixture
+def client(db: Session) -> Iterator[TestClient]:
+    """Client HTTP per i test delle rotte, collegato al database di test.
+
+    Le rotte chiedono la sessione con Depends(get_db), che normalmente apre il DB di sviluppo.
+    Con dependency_overrides diciamo a FastAPI: "al posto di get_db usa questa funzione",
+    che restituisce la sessione `db` del test. Così le rotte scrivono in shift_planner_test
+    e tutto viene annullato dal rollback alla fine del test.
+    """
+    app.dependency_overrides[get_db] = lambda: db
+    yield TestClient(app)
+    app.dependency_overrides.clear()  # rimettiamo l'app com'era, per non influenzare gli altri test
