@@ -3,10 +3,11 @@
 Se i dati in ingresso non rispettano questi limiti, FastAPI risponde da solo con 422 DATI_NON_VALIDI.
 """
 
+from datetime import time
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints
 
 # Nome di una competenza: gli spazi all'inizio e alla fine vengono tolti, poi deve restare almeno 1 carattere.
 # Così "" e "   " sono rifiutati con 422.
@@ -89,6 +90,61 @@ class DipendenteRisposta(BaseModel):
     monte_ore: float
     attivo: bool
     competenze: list[CompetenzaRisposta]
+
+
+# --- Indisponibilità (US-05) -----------------------------------------------------------------------
+
+# Giorno della settimana: 0 = lunedì ... 6 = domenica. Fuori da 0–6 → 422 DATI_NON_VALIDI.
+GiornoSettimana = Annotated[int, Field(ge=0, le=6)]
+
+
+def solo_ore_e_minuti(orario: time) -> time:
+    """Accetta solo orari "HH:MM": niente secondi e niente fuso orario (gli orari ricorrenti sono in ora italiana).
+
+    Pydantic da solo accetterebbe anche "14:00:30" o "14:00+01:00": li rifiutiamo con 422 DATI_NON_VALIDI.
+    Un orario impossibile come "25:00" lo rifiuta già Pydantic (time_parsing).
+    """
+    if orario.second or orario.microsecond or orario.tzinfo is not None:
+        raise ValueError("deve essere un orario valido (HH:MM)")
+    return orario
+
+
+# Orario ricorrente in INGRESSO, es. "14:00". Pydantic lo trasforma in un oggetto `time` di Python.
+OrarioRichiesta = Annotated[time, AfterValidator(solo_ore_e_minuti)]
+
+# Orario ricorrente in USCITA: senza PlainSerializer Pydantic scriverebbe "14:00:00"; docs/03 vuole "14:00".
+OrarioRisposta = Annotated[time, PlainSerializer(lambda orario: orario.strftime("%H:%M"), return_type=str)]
+
+
+class IndisponibilitaCrea(BaseModel):
+    """Corpo di POST /dipendenti/{id}/indisponibilita, es. {"giorno_settimana": 1, "inizio": "14:00", "fine": "18:00"}.
+
+    Il dipendente è nell'indirizzo, non nel corpo. Il controllo fine > inizio lo fa la rotta (422 ORARIO_NON_VALIDO).
+    """
+
+    giorno_settimana: GiornoSettimana
+    inizio: OrarioRichiesta
+    fine: OrarioRichiesta
+
+
+class IndisponibilitaModifica(BaseModel):
+    """Corpo di PATCH /indisponibilita/{id}: i campi assenti restano invariati."""
+
+    giorno_settimana: GiornoSettimana | None = None
+    inizio: OrarioRichiesta | None = None
+    fine: OrarioRichiesta | None = None
+
+
+class IndisponibilitaRisposta(BaseModel):
+    """Una fascia nelle risposte: {"id": 5, "dipendente_id": 1, "giorno_settimana": 1, "inizio": "14:00", "fine": "18:00"}."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    dipendente_id: int
+    giorno_settimana: int
+    inizio: OrarioRisposta
+    fine: OrarioRisposta
 
 
 # --- Accesso (US-01) --------------------------------------------------------------------------------

@@ -17,7 +17,7 @@ from app.errori import (
     nome_campo,
     risposta_errore,
 )
-from app.rotte import autenticazione, competenze, dipendenti
+from app.rotte import autenticazione, competenze, dipendenti, indisponibilita
 
 logger = logging.getLogger(__name__)
 
@@ -82,3 +82,4 @@ def salute() -> dict[str, str]:
 app.include_router(autenticazione.router)
 app.include_router(competenze.router)
 app.include_router(dipendenti.router)
+app.include_router(indisponibilita.router)
