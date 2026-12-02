@@ -68,7 +68,9 @@ che lo implementa; il frontend lo consuma. Una modifica che tocca entrambi richi
 <a id="d17"></a>
 **D17 · Default di `config.py` uguali a `.env.example`**
 Ogni campo di `Impostazioni` ha come default il valore di `.env.example`: l'app e `pytest` partono in locale anche
-senza `.env`. In produzione il `.env` va sempre compilato, soprattutto `JWT_SECRET` (il default `cambiami` non è sicuro).
+senza `.env`. Il default di `JWT_SECRET` è un segreto finto ma lungo almeno 32 caratteri (requisito di pyjwt per HS256),
+così l'app e i test partono senza avvisi. In produzione il `.env` va sempre compilato e `JWT_SECRET` va sostituito
+con uno generato (`secrets.token_hex(32)`): il default è pubblico, quindi non è sicuro.
 Scartato: campi obbligatori senza default (l'app non parte finché non si crea il `.env`).
 
 <a id="d18"></a>

@@ -14,7 +14,8 @@ class Impostazioni(BaseSettings):
 
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/shift_planner"
     database_url_test: str = "postgresql+psycopg://postgres:postgres@localhost:5432/shift_planner_test"
-    jwt_secret: str = "cambiami"
+    # Segreto FINTO, da sostituire nel .env: pyjwt richiede almeno 32 byte per firmare con HS256.
+    jwt_secret: str = "cambiami-con-una-chiave-segreta-di-almeno-32-caratteri"
     jwt_scadenza_ore: int = 8
     frontend_url: str = "http://localhost:3000"
 

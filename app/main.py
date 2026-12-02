@@ -17,7 +17,7 @@ from app.errori import (
     nome_campo,
     risposta_errore,
 )
-from app.rotte import competenze, dipendenti
+from app.rotte import autenticazione, competenze, dipendenti
 
 logger = logging.getLogger(__name__)
 
@@ -79,5 +79,6 @@ def salute() -> dict[str, str]:
 
 
 # Ogni file in app/rotte/ ha un router con le rotte del suo argomento: qui li aggiungiamo all'app.
+app.include_router(autenticazione.router)
 app.include_router(competenze.router)
 app.include_router(dipendenti.router)
