@@ -17,7 +17,7 @@ from app.errori import (
     nome_campo,
     risposta_errore,
 )
-from app.rotte import autenticazione, competenze, dipendenti, fabbisogno, indisponibilita
+from app.rotte import autenticazione, competenze, dipendenti, fabbisogno, indisponibilita, settimane
 
 logger = logging.getLogger(__name__)
 
@@ -84,3 +84,4 @@ app.include_router(competenze.router)
 app.include_router(dipendenti.router)
 app.include_router(indisponibilita.router)
 app.include_router(fabbisogno.router)
+app.include_router(settimane.router)
