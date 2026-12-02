@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
-from app.errori import ErroreApp
+from app.errori import ErroreApp, non_trovato
 from app.main import app
 
 
@@ -92,3 +92,12 @@ def test_errore_imprevisto_risponde_500_e_finisce_solo_nel_log(caplog: pytest.Lo
     assert controlla_formato_unico(risposta.json())["codice"] == "ERRORE_INTERNO"
     assert "segreto" not in risposta.text  # l'utente non vede i dettagli tecnici...
     assert "dettaglio tecnico segreto" in caplog.text  # ...che restano nel log del server
+
+
+def test_non_trovato_crea_il_404_giusto_per_ogni_entita() -> None:
+    errore = non_trovato("competenza", 7)
+
+    assert errore.status == 404
+    assert errore.codice == "COMPETENZA_NON_TROVATA"
+    assert errore.messaggio == "La competenza con id 7 non esiste."
+    assert non_trovato("dipendente", 99).codice == "DIPENDENTE_NON_TROVATO"

@@ -17,6 +17,7 @@ from app.errori import (
     nome_campo,
     risposta_errore,
 )
+from app.rotte import competenze
 
 logger = logging.getLogger(__name__)
 
@@ -75,3 +76,7 @@ def gestisci_errore_imprevisto(request: Request, errore: Exception) -> JSONRespo
 def salute() -> dict[str, str]:
     """Controllo che il backend sia acceso."""
     return {"stato": "ok"}
+
+
+# Ogni file in app/rotte/ ha un router con le rotte del suo argomento: qui li aggiungiamo all'app.
+app.include_router(competenze.router)

@@ -35,7 +35,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
   *Fatto quando:* una rotta inesistente risponde `404` nel formato unico. *Test:* `tests/test_errori.py`.
 - [x] **T04 · Seed** — `seed.py` secondo docs/02 (le password si aggiungono in T07).
   *Fatto quando:* dopo il seed ci sono 20 dipendenti e la settimana demo ha i turni. *Test:* `tests/test_seed.py`.
-- [ ] **T05 · CRUD competenze** (US-04)
+- [x] **T05 · CRUD competenze** (US-04)
   *Fatto quando:* le rotte di docs/03 sezione Competenze funzionano, inclusi `COMPETENZA_GIA_ESISTENTE` e `COMPETENZA_IN_USO`. *Test:* `tests/test_rotte_competenze.py`.
 - [ ] **T06 · CRUD dipendenti** (US-02, US-03) — con matricola e `competenze_ids`.
   *Fatto quando:* creo, modifico, disattivo; `MATRICOLA_GIA_USATA` funziona. *Test:* `tests/test_rotte_dipendenti.py`.
