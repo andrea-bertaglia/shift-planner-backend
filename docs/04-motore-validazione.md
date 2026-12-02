@@ -66,8 +66,10 @@ class Problema:
    `zoneinfo.ZoneInfo("Europe/Rome")`; mai `datetime.now()` senza fuso.
 2. **Intervalli semiaperti `[inizio, fine)`:** due intervalli si sovrappongono se
    `a.inizio < b.fine and b.inizio < a.fine`. Quindi 09:00–14:00 e 14:00–18:00 **non** si sovrappongono.
-3. **Durata reale:** si calcola come `fine - inizio` su datetime con fuso (Python fa la conversione in UTC):
-   un turno 00:00–06:00 nella notte del cambio ora dura 5 o 7 ore, non 6. Nessuna pausa sottratta.
+3. **Durata reale:** si convertono `inizio` e `fine` in UTC e **poi** si sottraggono (lo fa `durata_ore`).
+   Attenzione: se i due datetime hanno lo stesso fuso (es. entrambi `Europe/Rome`), Python sottrae l'ora
+   "da orologio" e ignora il cambio ora. Così un turno 00:00–06:00 nella notte del cambio ora dura
+   correttamente 5 ore (marzo) o 7 ore (ottobre), non 6. Nessuna pausa sottratta.
 4. **Settimana:** dal lunedì 00:00 al lunedì successivo 00:00 (escluso), ora italiana.
    Un turno appartiene alla settimana in cui **inizia**.
 5. **Turni oltre la mezzanotte:** (es. domenica 22:00 → lunedì 02:00)

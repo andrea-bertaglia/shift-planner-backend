@@ -16,16 +16,14 @@ La settimana demo è quella corrente e contiene APPOSTA quattro problemi, così 
 
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.modelli import Competenza, Dipendente, Fabbisogno, Indisponibilita, Settimana, Turno, Utente
+from app.servizi.tempo import ROMA
 from app.sicurezza import calcola_hash_password
-
-ROMA = ZoneInfo("Europe/Rome")
 
 # Giorni della settimana come nel database: 0 = lunedì ... 6 = domenica
 LUN, MAR, MER, GIO, VEN, SAB, DOM = range(7)
