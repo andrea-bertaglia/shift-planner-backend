@@ -59,7 +59,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
   *Test:* `tests/test_riepilogo_ore.py`, `tests/test_copertura.py`.
 - [x] **T14 · Settimane** — `POST/GET /settimane`, `GET /settimane/{data_inizio}` con turni, problemi, ore, copertura.
   *Test:* `tests/test_rotte_settimane.py`.
-- [ ] **T15 · CRUD turni** (US-08) — `POST/GET/PATCH/DELETE /turni` che usano i servizi; `409 TURNO_NON_VALIDO`; `TURNO_FUORI_SETTIMANA`.
+- [x] **T15 · CRUD turni** (US-08) — `POST/GET/PATCH/DELETE /turni` che usano i servizi; `409 TURNO_NON_VALIDO`; `TURNO_FUORI_SETTIMANA`.
   *Fatto quando:* da `/docs` si può provocare ogni bloccante e ogni avviso di docs/04. *Test:* `tests/test_rotte_turni.py`.
 
 > 🎯 **Traguardo backend MVP:** tutte le rotte MVP funzionano da `/docs` e `pytest` è tutto verde.

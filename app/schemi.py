@@ -295,6 +295,45 @@ class TurnoRisposta(BaseModel):
     modificato_dopo_pubblicazione: bool
 
 
+class TurnoCrea(BaseModel):
+    """Corpo di POST /turni, es.
+    {"settimana_id": 4, "dipendente_id": 1, "competenza_id": 1, "inizio": "2026-12-07T09:00", "fine": "2026-12-07T14:00"}
+
+    `inizio` e `fine` arrivano SENZA fuso, in ora italiana (D07): la rotta li converte con `in_ora_italiana`.
+    Se il client manda comunque un fuso (es. "2026-12-07T08:00:00Z") li accettiamo convertendoli: è lo stesso istante.
+    `dipendente_id` facoltativo: null (o assente) = turno da assegnare.
+    Tutti i controlli che servono il DB o le regole (esistenza, settimana, motore) li fa la rotta.
+    """
+
+    settimana_id: int
+    dipendente_id: int | None = None
+    competenza_id: int
+    inizio: datetime
+    fine: datetime
+
+
+class TurnoModifica(BaseModel):
+    """Corpo di PATCH /turni/{id}: un sottoinsieme di dipendente_id, competenza_id, inizio, fine.
+
+    ATTENZIONE alla differenza tra "campo assente" e "campo null" per `dipendente_id`:
+    - {"fine": "2026-12-07T15:00"}  → dipendente_id NON inviato: l'assegnazione resta com'è;
+    - {"dipendente_id": null}       → dipendente_id inviato a null: il turno torna "da assegnare".
+    In entrambi i casi qui dentro `dipendente_id` vale None: per distinguerli la rotta guarda `model_fields_set`
+    (l'insieme dei campi che il client ha davvero scritto nel JSON).
+    Per gli altri campi (colonne NOT NULL) null non ha senso: come negli altri PATCH vale "non inviato".
+
+    extra="forbid": un campo non previsto dà 422 invece di essere ignorato in silenzio. Serve soprattutto per
+    `settimana_id`: un turno non si sposta in un'altra settimana con PATCH (si elimina e si ricrea).
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    dipendente_id: int | None = None
+    competenza_id: int | None = None
+    inizio: datetime | None = None
+    fine: datetime | None = None
+
+
 class ProblemaRisposta(BaseModel):
     """Un problema del motore di validazione (dataclass `Problema` di servizi/problemi.py)."""
 
@@ -344,3 +383,10 @@ class SettimanaDettaglio(BaseModel):
     problemi: list[ProblemaRisposta]
     riepilogo_ore: list[RigaOreRisposta]
     copertura: list[SlotCoperturaRisposta]
+
+
+class TurnoConAvvisi(BaseModel):
+    """Risposta di POST /turni e PATCH /turni/{id}: il turno salvato più gli avvisi che lo riguardano (docs/03)."""
+
+    turno: TurnoRisposta
+    avvisi: list[ProblemaRisposta]

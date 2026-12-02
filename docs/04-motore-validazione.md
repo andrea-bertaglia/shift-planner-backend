@@ -125,8 +125,10 @@ def problemi_copertura(slot: list[SlotCopertura]) -> list[Problema]
 
 `controlla_turno` lavora sul **singolo** turno (usato da `POST`/`PATCH /turni`, controlla bloccanti + indisponibilità
 + non assegnato); `controlla_settimana` riusa `controlla_turno` su tutti i turni e aggiunge monte ore e copertura
-(usato da `GET /settimane/{data}` e dalla pubblicazione). Dopo il salvataggio di un turno gli avvisi di
-monte ore e copertura che lo riguardano si ottengono rieseguendo `controlla_settimana` e filtrando per dipendente.
+(usato da `GET /settimane/{data}` e dalla pubblicazione). Dopo il salvataggio di un turno gli avvisi che
+lo riguardano si ottengono rieseguendo `controlla_settimana` e tenendo quelli con il suo `turno_id` più
+`MONTE_ORE_SUPERATO` del suo dipendente. `COPERTURA_INSUFFICIENTE` riguarda una fascia, non un turno: si legge
+solo da `GET /settimane/{data}`.
 
 `controlla_settimana` restituisce solo la lista dei problemi, in quest'ordine: problemi dei singoli turni (per inizio
 del turno), poi `MONTE_ORE_SUPERATO` (per matricola), poi `COPERTURA_INSUFFICIENTE` (per giorno, competenza, orario).
