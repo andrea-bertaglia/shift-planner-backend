@@ -77,4 +77,12 @@ Solo le 9 librerie dirette, con la versione installata in T01: chiunque ricrei i
 e il progetto non si rompe per un aggiornamento. Per aggiornare una libreria si cambia la versione a mano e si rilancia `pytest`.
 Scartato: versioni libere (installazioni diverse nel tempo), `pip freeze` completo (lista lunga e poco leggibile).
 
+<a id="d19"></a>
+**D19 · Risposte 500 senza header CORS (limite noto)**
+Starlette esegue il gestore delle `Exception` generiche (500 `ERRORE_INTERNO`) fuori dal `CORSMiddleware`: le risposte 500
+non hanno l'header CORS e nel browser il frontend vede un errore di rete invece del messaggio. Per 401/403/404/405/409/422
+il CORS funziona. Lo accettiamo: su errore di rete il frontend mostra un messaggio generico.
+Scartato: middleware `@app.middleware("http")` con try/except registrato dentro il CORS (più codice e più difficile da
+spiegare per un caso che è comunque un bug).
+
 Le decisioni sul frontend (Next.js, timeline, token) sono nella repository frontend, [`docs/05-decisioni.md`](https://github.com/il-tuo-username/shift-planner-frontend/blob/main/docs/05-decisioni.md).
