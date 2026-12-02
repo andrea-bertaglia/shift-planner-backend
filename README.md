@@ -56,3 +56,7 @@ pytest
 | [Errori](docs/05-errori.md) | [Architettura](docs/06-architettura.md) |
 | [Roadmap](docs/07-roadmap.md) | [Convenzioni](docs/08-convenzioni.md) |
 | [Decisioni](docs/09-decisioni.md) | |
+
+## Come è stato sviluppato
+
+Il progetto è stato progettato e realizzato con un workflow assistito dall'AI (Claude Code). Specifiche, modello dei dati, contratto delle API e piano di lavoro (cartella docs/) sono stati definiti prima di scrivere codice. Ogni task della roadmap è stato sviluppato su un branch dedicato, verificato con test e prove manuali e integrato tramite pull request dopo la mia revisione.
