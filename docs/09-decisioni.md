@@ -73,7 +73,7 @@ Scartato: campi obbligatori senza default (l'app non parte finché non si crea i
 
 <a id="d18"></a>
 **D18 · Versioni fissate con `==` in `requirements.txt`**
-Solo le 9 librerie dirette, con la versione installata in T01: chiunque ricrei il `.venv` ottiene le stesse versioni
+Solo le librerie dirette (oggi 8), con la versione installata: chiunque ricrei il `.venv` ottiene le stesse versioni
 e il progetto non si rompe per un aggiornamento. Per aggiornare una libreria si cambia la versione a mano e si rilancia `pytest`.
 Scartato: versioni libere (installazioni diverse nel tempo), `pip freeze` completo (lista lunga e poco leggibile).
 

@@ -69,7 +69,7 @@ shift-planner-backend/
 
 ### Librerie (requirements.txt)
 
-`fastapi`, `uvicorn[standard]`, `sqlalchemy>=2`, `psycopg[binary]`, `pydantic-settings`, `pyjwt`,
+`fastapi[standard]` (include `uvicorn` e il comando `fastapi dev`), `sqlalchemy>=2`, `psycopg[binary]`, `pydantic-settings`, `pyjwt`,
 `pwdlib[argon2]`, `pytest`, `httpx` (per il `TestClient`). In `requirements.txt` le versioni sono fissate con `==`
 (vedi [D18](09-decisioni.md#d18)). Nuove dipendenze vanno motivate in `09-decisioni.md`.
 

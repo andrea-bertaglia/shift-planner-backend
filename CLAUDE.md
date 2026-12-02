@@ -29,7 +29,7 @@ pyjwt + `HTTPBearer`, pwdlib, pytest. Database creato con `schema.sql` (niente A
 
 ```bash
 # dalla root della repository, con .venv attivo
-uvicorn app.main:app --reload          # http://localhost:8000/docs
+fastapi dev app/main.py                # http://localhost:8000/docs
 pytest                                 # tutti i test
 pytest tests/test_validazione.py       # i test di un file
 psql -d shift_planner -f schema.sql    # ricrea le tabelle (CANCELLA i dati)
