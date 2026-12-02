@@ -148,7 +148,7 @@ Errori: `422 ORARIO_NON_VALIDO`, `409 FABBISOGNO_SOVRAPPOSTO` (stessa competenza
   Errori: `422 DATA_NON_LUNEDI`, `409 SETTIMANA_GIA_ESISTENTE`.
 
 ### `GET /settimane/{data_inizio}` — la rotta principale della pianificazione
-Errore `404 SETTIMANA_NON_TROVATA` se non esiste (il frontend mostra "Crea settimana").
+Errori: `404 SETTIMANA_NON_TROVATA` se non esiste (il frontend mostra "Crea settimana"); `422 DATA_NON_LUNEDI` se `data_inizio` non è un lunedì.
 ```json
 {
   "settimana": { "id": 4, "data_inizio": "2026-12-07", "stato": "bozza", "pubblicata_il": null },

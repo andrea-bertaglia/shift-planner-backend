@@ -34,6 +34,9 @@ ROTTE_RESPONSABILE = [
     ("POST", "/fabbisogno"),
     ("PATCH", "/fabbisogno/1"),
     ("DELETE", "/fabbisogno/1"),
+    ("GET", "/settimane"),
+    ("POST", "/settimane"),
+    ("GET", "/settimane/2026-12-07"),
 ]
 
 
@@ -42,7 +45,7 @@ def codice_errore(risposta) -> str:
 
 
 # --- Rotte gestionali: solo il responsabile ------------------------------------------------------------
-# parametrize ripete lo stesso test per ogni coppia (metodo, percorso): 16 rotte x 3 test = 48 casi.
+# parametrize ripete lo stesso test per ogni coppia (metodo, percorso): 19 rotte x 3 test = 57 casi.
 
 
 @pytest.mark.parametrize(("metodo", "percorso"), ROTTE_RESPONSABILE)

@@ -3,11 +3,14 @@
 Se i dati in ingresso non rispettano questi limiti, FastAPI risponde da solo con 422 DATI_NON_VALIDI.
 """
 
-from datetime import time
+from datetime import date, datetime, time
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints
+
+from app.servizi.riepilogo_ore import numero
+from app.servizi.tempo import in_ora_italiana
 
 # Nome di una competenza: gli spazi all'inizio e alla fine vengono tolti, poi deve restare almeno 1 carattere.
 # Così "" e "   " sono rifiutati con 422.
@@ -237,3 +240,107 @@ class LoginRisposta(BaseModel):
     access_token: str
     token_type: str = "bearer"
     utente: UtenteRisposta
+
+
+# --- Settimane (T14) --------------------------------------------------------------------------------
+
+
+def ora_italiana_iso(momento: datetime) -> str:
+    """Data e ora in USCITA con il fuso italiano (D07): "2026-12-07T09:00:00+01:00", d'estate "+02:00".
+
+    PostgreSQL restituisce i TIMESTAMPTZ in UTC: senza questa conversione il frontend riceverebbe "08:00:00+00:00".
+    I secondi bastano: i microsecondi di `aggiornato_il` (scritto da now()) non servono all'utente.
+    """
+    return in_ora_italiana(momento).isoformat(timespec="seconds")
+
+
+# Data e ora di un turno nelle risposte, sempre in ora italiana con il fuso.
+DataOraRisposta = Annotated[datetime, PlainSerializer(ora_italiana_iso, return_type=str)]
+
+# Ore (Decimal) nelle risposte come numeri JSON "puliti": 45.00 → 45, 37.50 → 37.5 (non "45.00" come testo).
+OreRisposta = Annotated[Decimal, PlainSerializer(numero, return_type=int | float)]
+
+
+class SettimanaCrea(BaseModel):
+    """Corpo di POST /settimane, es. {"data_inizio": "2026-12-07"}. Il controllo "è un lunedì?" lo fa la rotta."""
+
+    data_inizio: date
+
+
+class SettimanaRisposta(BaseModel):
+    """Una settimana: {"id": 4, "data_inizio": "2026-12-07", "stato": "bozza", "pubblicata_il": null}."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    data_inizio: date
+    stato: str
+    pubblicata_il: DataOraRisposta | None
+
+
+class TurnoRisposta(BaseModel):
+    """Un turno nelle risposte (GET /settimane/{data_inizio}, e in T15 le rotte dei turni).
+
+    `dipendente` è null per un turno da assegnare. `modificato_dopo_pubblicazione` non è una colonna:
+    la calcola la funzione pura `servizi.settimane.modificato_dopo_pubblicazione`.
+    """
+
+    id: int
+    settimana_id: int
+    inizio: DataOraRisposta
+    fine: DataOraRisposta
+    dipendente: DipendenteBreve | None
+    competenza: CompetenzaRisposta
+    aggiornato_il: DataOraRisposta
+    modificato_dopo_pubblicazione: bool
+
+
+class ProblemaRisposta(BaseModel):
+    """Un problema del motore di validazione (dataclass `Problema` di servizi/problemi.py)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    codice: str
+    gravita: Literal["bloccante", "avviso"]
+    messaggio: str
+    turno_id: int | None
+    dipendente_id: int | None
+    dettagli: dict
+
+
+class RigaOreRisposta(BaseModel):
+    """Una riga del riepilogo ore (dataclass `RigaOre`): le ore escono come numeri, es. 43 o 37.5."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    dipendente_id: int
+    matricola: str
+    nome_completo: str
+    ore_pianificate: OreRisposta
+    monte_ore: OreRisposta
+    differenza: OreRisposta
+
+
+class SlotCoperturaRisposta(BaseModel):
+    """Uno slot di 30 minuti della copertura (dataclass `SlotCopertura`), orari "HH:MM"."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    giorno_settimana: int
+    data: date
+    inizio: OrarioRisposta
+    fine: OrarioRisposta
+    competenza: CompetenzaRisposta
+    minimo: int
+    presenti: int
+    scoperta: bool
+
+
+class SettimanaDettaglio(BaseModel):
+    """Risposta di GET /settimane/{data_inizio}: tutto quello che serve alla vista settimanale."""
+
+    settimana: SettimanaRisposta
+    turni: list[TurnoRisposta]
+    problemi: list[ProblemaRisposta]
+    riepilogo_ore: list[RigaOreRisposta]
+    copertura: list[SlotCoperturaRisposta]
