@@ -46,6 +46,7 @@ ENTITA_NON_TROVATE: dict[str, tuple[str, str]] = {
     "indisponibilita": ("INDISPONIBILITA_NON_TROVATA", "L'indisponibilità"),
     "fabbisogno": ("FABBISOGNO_NON_TROVATO", "La riga di fabbisogno"),
     "turno": ("TURNO_NON_TROVATO", "Il turno"),
+    "settimana": ("SETTIMANA_NON_TROVATA", "La settimana"),  # cercata per id (POST /turni)
 }
 
 
@@ -122,6 +123,7 @@ MESSAGGI_VALIDAZIONE: dict[str, str] = {
     "enum": "deve essere uno di questi valori: {expected}",
     "list_type": "deve essere un elenco",
     "json_invalid": "contiene JSON non valido",
+    "extra_forbidden": "non è un campo che si può inviare",
 }
 
 

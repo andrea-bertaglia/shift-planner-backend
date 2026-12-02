@@ -225,6 +225,10 @@ Altri errori: `404 SETTIMANA_NON_TROVATA`, `404 DIPENDENTE_NON_TROVATO`, `404 CO
 `422 TURNO_FUORI_SETTIMANA` (l'inizio non cade tra il lunedì e la domenica di quella settimana).
 
 ### `GET /turni/{id}` · `PATCH /turni/{id}` · `DELETE /turni/{id}`
+- `GET` → 200 con il solo turno (stessa forma di `turni` in `GET /settimane`), **senza** avvisi:
+  i problemi aggiornati si leggono da `GET /settimane/{data_inizio}`.
+- `avvisi` in `POST`/`PATCH` = gli avvisi del turno stesso più `MONTE_ORE_SUPERATO` del suo dipendente;
+  `COPERTURA_INSUFFICIENTE` non è incluso (riguarda una fascia, non il turno): si legge da `GET /settimane/{data_inizio}`.
 - `PATCH` accetta `dipendente_id, competenza_id, inizio, fine` (stesse regole e stessa risposta di `POST`).
   Il turno modificato **non** viene confrontato con sé stesso. Per togliere l'assegnazione: `{ "dipendente_id": null }`.
 - Ogni salvataggio aggiorna `aggiornato_da` e `aggiornato_il`.
