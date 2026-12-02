@@ -1,4 +1,4 @@
-"""Motore di validazione: controlli sul singolo turno (T12). Funzioni pure: niente DB e niente FastAPI.
+"""Motore di validazione: controlli sul singolo turno (T12) e sull'intera settimana (T13). Funzioni pure: niente DB e niente FastAPI.
 
 `controlla_turno` riceve dati già caricati dalla rotta e restituisce una lista di `Problema`
 (vuota = tutto in ordine). Non solleva eccezioni: decide la rotta cosa fare dei bloccanti (docs/04).
@@ -10,27 +10,26 @@ il cambio ora. Nella notte di ottobre l'ora 02:00–03:00 esiste due volte: un t
 due ore diverse. In UTC ogni istante ha un solo valore, quindi sovrapposizioni e durate sono sempre giuste.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, timedelta
 from typing import Literal
 
-from app.modelli import Dipendente, Indisponibilita, Turno
+from app.modelli import Dipendente, Fabbisogno, Indisponibilita, Turno
+from app.servizi.copertura import calcola_copertura, problemi_copertura
 from app.servizi.problemi import Problema, chi, giorno_e_data, nome_competenza, ora, ore
+from app.servizi.riepilogo_ore import calcola_riepilogo_ore, problemi_monte_ore
 from app.servizi.tempo import (
+    appartiene_alla_settimana,
     durata_ore,
     fascia_del_giorno,
     fine_dopo_inizio,
     giorno_con_articolo,
     in_ora_italiana,
+    in_utc,
     si_sovrappongono,
 )
 
 # D10: un turno può durare al massimo 8 ore reali (8 esatte vanno bene). Una giornata spezzata = due turni.
 DURATA_MASSIMA_ORE = 8
-
-
-def in_utc(momento: datetime) -> datetime:
-    """Lo stesso istante in UTC. I datetime senza fuso sono intesi in ora italiana (come in `in_ora_italiana`)."""
-    return in_ora_italiana(momento).astimezone(timezone.utc)
 
 
 def controlla_turno(
@@ -71,6 +70,52 @@ def controlla_turno(
     problemi += _competenza_non_posseduta(turno, dipendente)
     if orario_valido:
         problemi += _indisponibilita_colpite(turno, dipendente, indisponibilita)
+    return problemi
+
+
+def controlla_settimana(
+    turni: list[Turno],
+    dipendenti: list[Dipendente],
+    indisponibilita: list[Indisponibilita],
+    fabbisogno: list[Fabbisogno],
+    data_inizio: date,
+) -> list[Problema]:
+    """Tutti i problemi della settimana del lunedì `data_inizio` (GET /settimane/{data}, pubblicazione).
+
+    - `turni`: quelli della settimana più quelli a cavallo (fino a 8 ore prima e dopo, docs/04 punto 5).
+      Si CONTROLLANO solo i turni che iniziano nella settimana; gli altri servono come "vicini" per le
+      sovrapposizioni e per la copertura del lunedì mattina / domenica notte;
+    - `dipendenti`: almeno tutti quelli assegnati ai turni, più gli attivi (per il riepilogo ore);
+    - `indisponibilita`: quelle di tutti i dipendenti, insieme: qui si separano per dipendente;
+    - `fabbisogno`: tutte le righe ricorrenti, con `competenza` caricata.
+
+    Ordine dei problemi, sempre lo stesso a parità di dati:
+    1. i problemi dei singoli turni (`controlla_turno`), in ordine di inizio del turno: si leggono come il calendario;
+    2. MONTE_ORE_SUPERATO, per matricola (l'ordine del riepilogo ore);
+    3. COPERTURA_INSUFFICIENTE, per giorno, competenza e orario.
+
+    Restituisce solo i problemi, come dice docs/04. La rotta (T14) mostra anche riepilogo e copertura chiamando
+    `calcola_riepilogo_ore` e `calcola_copertura`: rifare quei calcoli costa pochi millisecondi (~40 turni) e così
+    ogni funzione fa una cosa sola.
+    """
+    dipendenti_per_id = {dipendente.id: dipendente for dipendente in dipendenti}
+    problemi: list[Problema] = []
+
+    turni_settimana = [t for t in turni if appartiene_alla_settimana(t.inizio, data_inizio)]
+    # A parità di inizio decide l'id, così l'ordine è sempre lo stesso.
+    turni_settimana.sort(key=lambda t: (in_utc(t.inizio), t.id or 0))
+    for turno in turni_settimana:
+        if turno.dipendente_id is None:
+            problemi += controlla_turno(turno, None, [], [])
+            continue
+        dipendente = dipendenti_per_id[turno.dipendente_id]
+        # Gli "altri" contengono anche il turno stesso: controlla_turno lo esclude confrontando l'id.
+        suoi_turni = [t for t in turni if t.dipendente_id == dipendente.id]
+        sue_indisponibilita = [i for i in indisponibilita if i.dipendente_id == dipendente.id]
+        problemi += controlla_turno(turno, dipendente, suoi_turni, sue_indisponibilita)
+
+    problemi += problemi_monte_ore(calcola_riepilogo_ore(turni, dipendenti, data_inizio))
+    problemi += problemi_copertura(calcola_copertura(turni, fabbisogno, data_inizio))
     return problemi
 
 
