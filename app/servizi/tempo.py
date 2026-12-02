@@ -1,10 +1,15 @@
 """Regole sul tempo. Funzioni pure: lavorano su dati già caricati, niente DB e niente FastAPI.
 
-Contiene il controllo "fine dopo inizio" (T09), la sovrapposizione di due fasce e il nome dei giorni (T10);
-in T11 si aggiungeranno fuso orario, limiti della settimana e durata.
+Contiene il controllo "fine dopo inizio" (T09), la sovrapposizione di due fasce e il nome dei giorni (T10),
+il fuso orario italiano, i limiti della settimana e la durata reale dei turni (T11).
 """
 
-from datetime import datetime, time
+from datetime import date, datetime, time, timedelta, timezone
+from decimal import ROUND_HALF_UP, Decimal
+from zoneinfo import ZoneInfo
+
+# Il fuso di tutto ciò che l'utente vede (docs/04, "Regole sul tempo"): +01:00 d'inverno, +02:00 d'estate.
+ROMA = ZoneInfo("Europe/Rome")
 
 
 def fine_dopo_inizio(inizio: time | datetime, fine: time | datetime) -> bool:
@@ -46,3 +51,75 @@ def giorno_con_articolo(giorno_settimana: int) -> str:
     """
     articolo = "la" if giorno_settimana == 6 else "il"
     return f"{articolo} {nome_giorno(giorno_settimana)}"
+
+
+# --- Fuso, settimana e durata (T11) --------------------------------------------------------------------
+
+
+def in_ora_italiana(momento: datetime) -> datetime:
+    """Restituisce lo stesso istante espresso in ora italiana (fuso `Europe/Rome`).
+
+    - Datetime SENZA fuso ("naive"): è l'ora italiana inviata dal frontend (D07), es. "2026-12-07T09:00"
+      → 2026-12-07 09:00+01:00.
+    - Datetime CON fuso ("aware"): si converte, es. 08:00 UTC del 07/12 → 09:00+01:00.
+
+    Cambio ora (solo per i datetime senza fuso, scelta semplice):
+    - ora che NON esiste (28/03/2027, le lancette saltano dalle 02:00 alle 03:00): 02:30 diventa 03:30+02:00;
+    - ora che esiste DUE volte (25/10/2026, dalle 03:00 si torna alle 02:00): 02:30 è la PRIMA volta, cioè
+      ancora ora legale (+02:00). È il default di Python, `fold=0`; `fold=1` indicherebbe la seconda volta.
+    """
+    if momento.tzinfo is None:
+        momento = momento.replace(tzinfo=ROMA)  # fold=0: in caso di ora doppia, la prima
+    # Il passaggio da UTC "normalizza" le ore inesistenti: 02:30+01:00 è 01:30 UTC, cioè 03:30+02:00.
+    return momento.astimezone(timezone.utc).astimezone(ROMA)
+
+
+def limiti_settimana(data_inizio: date) -> tuple[datetime, datetime]:
+    """Inizio e fine della settimana che parte da `data_inizio`, in ora italiana: [lunedì 00:00, lunedì dopo 00:00).
+
+    Esempio: 07/12/2026 → (2026-12-07 00:00+01:00, 2026-12-14 00:00+01:00). Fine esclusa (semiaperto).
+    Nella settimana del cambio ora la settimana dura 167 o 169 ore reali, non 168.
+
+    Solleva `ValueError` se `data_inizio` non è un lunedì: è un errore di chi chiama la funzione, perché le rotte
+    (T14) devono già aver risposto 422 DATA_NON_LUNEDI. Meglio fermarsi che calcolare in silenzio una settimana
+    sbagliata (es. da mercoledì a mercoledì).
+    """
+    if data_inizio.weekday() != 0:
+        raise ValueError(f"La settimana deve iniziare di lunedì, non il {data_inizio.isoformat()}.")
+    inizio = datetime.combine(data_inizio, time(0, 0), tzinfo=ROMA)
+    fine = datetime.combine(data_inizio + timedelta(days=7), time(0, 0), tzinfo=ROMA)
+    return inizio, fine
+
+
+def appartiene_alla_settimana(inizio_turno: datetime, data_inizio: date) -> bool:
+    """True se il turno INIZIA nella settimana del lunedì `data_inizio` (docs/04, regola 4).
+
+    Esempio: il turno domenica 13/12/2026 22:00 → lunedì 14/12 02:00 appartiene alla settimana del 07/12
+    (tutte e 4 le ore contano lì), anche se finisce nella settimana del 14/12.
+    """
+    inizio_settimana, fine_settimana = limiti_settimana(data_inizio)
+    return inizio_settimana <= in_ora_italiana(inizio_turno) < fine_settimana
+
+
+def durata_ore(inizio: datetime, fine: datetime) -> Decimal:
+    """Durata reale in ore, minuti come frazione: 09:00–13:30 → Decimal("4.50"). Nessuna pausa sottratta (D11).
+
+    ATTENZIONE: se i due datetime hanno lo STESSO fuso (es. entrambi `ROMA`), Python li sottrae come ore
+    "da orologio" e ignora il cambio ora: 28/03/2027 00:00–06:00 darebbe 6 ore. Per questo si convertono
+    prima in UTC: così la sottrazione dà la durata reale (5 ore; il 25/10/2026 invece 7 ore).
+
+    Arrotondamento a 2 decimali: 20 minuti sono 0,333… ore e diventano 0.33. Con turni a mezz'ore o
+    quarti d'ora (0.5, 0.25, 0.75) il valore è esatto.
+    """
+    secondi = (fine.astimezone(timezone.utc) - inizio.astimezone(timezone.utc)).total_seconds()
+    ore = Decimal(int(secondi)) / Decimal(3600)
+    return ore.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def fascia_del_giorno(giorno: date, inizio: time, fine: time) -> tuple[datetime, datetime]:
+    """Fascia ricorrente (indisponibilità, fabbisogno) → intervallo concreto in una data (docs/04, regola 6).
+
+    Esempio: indisponibilità del martedì 14:00–18:00, per martedì 08/12/2026
+    → (2026-12-08 14:00+01:00, 2026-12-08 18:00+01:00), da confrontare con i turni tramite `si_sovrappongono`.
+    """
+    return datetime.combine(giorno, inizio, tzinfo=ROMA), datetime.combine(giorno, fine, tzinfo=ROMA)

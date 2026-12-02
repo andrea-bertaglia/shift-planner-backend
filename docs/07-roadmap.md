@@ -51,7 +51,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
 
 ## Fase 3 · Turni e motore di validazione
 
-- [ ] **T11 · Servizi sul tempo** — `servizi/tempo.py`. Solo funzioni pure.
+- [x] **T11 · Servizi sul tempo** — `servizi/tempo.py`. Solo funzioni pure.
   *Test:* `tests/test_tempo.py` (adiacenti, sovrapposti, mezzanotte, cambio ora).
 - [ ] **T12 · Validazione del singolo turno** — `servizi/problemi.py`, `servizi/validazione.controlla_turno`.
   *Test:* `tests/test_validazione.py` (tutti i bloccanti, indisponibilità, non assegnato).
