@@ -62,6 +62,8 @@
 | `TURNO_NON_VALIDO` | 409 | "Il turno non può essere salvato: Mario Rossi (D001) ha già un turno lunedì 07/12 dalle 09:00 alle 14:00." (`dettagli.problemi` = elenco bloccanti) |
 | `SETTIMANA_CON_ERRORI` | 409 | "La settimana contiene 2 problemi bloccanti: correggili prima di pubblicare." |
 | `AVVISI_DA_CONFERMARE` | 409 | "La settimana contiene 3 avvisi. Confermi la pubblicazione?" |
+| `METODO_NON_CONSENTITO` | 405 | "Questa operazione non è disponibile per l'indirizzo richiesto." (metodo HTTP sbagliato) |
+| `ERRORE_HTTP` | altro | "La richiesta non può essere completata." (altri errori HTTP di FastAPI, rari) |
 | `ERRORE_INTERNO` | 500 | "Si è verificato un errore imprevisto. Riprova; se il problema continua contatta l'assistenza." |
 
 I codici dei **problemi** del motore di validazione (`TURNO_SOVRAPPOSTO`, `MONTE_ORE_SUPERATO`…) sono

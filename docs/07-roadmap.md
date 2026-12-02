@@ -31,7 +31,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
   *Fatto quando:* `uvicorn app.main:app --reload` parte e `/docs` si apre. *Test:* `tests/test_salute.py`.
 - [x] **T02 · Database e modelli** — `schema.sql` (da docs/02), `database.py`, `modelli.py`, fixture del database di test in `tests/conftest.py`.
   *Fatto quando:* `psql -d shift_planner -f schema.sql` crea le tabelle. *Test:* `tests/test_modelli.py` (inserisce e rilegge un dipendente).
-- [ ] **T03 · Errori parlanti** — `errori.py` + i 4 gestori in `main.py` (docs/05).
+- [x] **T03 · Errori parlanti** — `errori.py` + i 4 gestori in `main.py` (docs/05).
   *Fatto quando:* una rotta inesistente risponde `404` nel formato unico. *Test:* `tests/test_errori.py`.
 - [ ] **T04 · Seed** — `seed.py` secondo docs/02 (le password si aggiungono in T07).
   *Fatto quando:* dopo il seed ci sono 20 dipendenti e la settimana demo ha i turni. *Test:* `tests/test_seed.py`.
