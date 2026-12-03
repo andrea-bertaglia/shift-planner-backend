@@ -14,6 +14,7 @@ from app.servizi.tempo import (
     giorno_con_articolo,
     in_ora_italiana,
     limiti_settimana,
+    lunedi_della_settimana,
     nome_giorno,
     si_sovrappongono,
 )
@@ -261,3 +262,16 @@ def test_fascia_ricorrente_diventa_intervallo_concreto() -> None:
     assert si_sovrappongono(
         inizio, fine, datetime(2026, 12, 8, 17, 0, tzinfo=ROMA), datetime(2026, 12, 8, 20, 0, tzinfo=ROMA)
     )
+
+
+# --- Lunedì della settimana (T24) -----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(("giorno", "lunedi"), [
+    (date(2026, 12, 7), date(2026, 12, 7)),  # un lunedì resta sé stesso
+    (date(2026, 12, 9), date(2026, 12, 7)),
+    (date(2026, 12, 13), date(2026, 12, 7)),  # la domenica è l'ultimo giorno, non il primo
+    (date(2027, 1, 1), date(2026, 12, 28)),  # a cavallo dell'anno
+])
+def test_lunedi_della_settimana(giorno: date, lunedi: date) -> None:
+    assert lunedi_della_settimana(giorno) == lunedi

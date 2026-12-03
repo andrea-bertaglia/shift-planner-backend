@@ -109,7 +109,7 @@ def test_me_funziona_con_entrambi_i_ruoli(
 
 
 # --- solo_dipendente ---------------------------------------------------------------------------------
-# Oggi nessuna rotta la usa (servirà a GET /me/turni): la proviamo su una piccola app creata solo per il test,
+# La usa GET /me/turni (provata in test_me_turni.py). Qui la proviamo da sola su una piccola app creata solo per il test,
 # con una rotta finta protetta da solo_dipendente. Usiamo i gestori degli errori dell'app vera.
 
 
