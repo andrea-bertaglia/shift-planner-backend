@@ -87,6 +87,9 @@ fastapi dev app/main.py
 
 **Attenzione:** `seed.py` cancella tutti i dati presenti nel database e inserisce quelli di prova.
 
+I turni di prova sono nella settimana in cui lanci `seed.py`. Se provi il progetto in una settimana successiva, rilancialo:
+altrimenti la settimana in corso è vuota e il dipendente non vede turni.
+
 L'API risponde su `http://localhost:8000`; la documentazione interattiva è su `http://localhost:8000/docs`.
 
 ### Test

@@ -73,7 +73,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
 ## Fase 6 · Rifinitura
 
 - [x] **T25-BE · Pulizia** — README aggiornato, nessun `print` di debug, test verdi, nomi coerenti.
-- [ ] **T26-BE · Prova generale** — database ricreato da zero seguendo solo il README.
+- [x] **T26-BE · Prova generale** — database ricreato da zero seguendo solo il README.
 
 ## Estensioni (parte backend)
 
