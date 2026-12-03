@@ -301,6 +301,19 @@ class TurnoRisposta(BaseModel):
     modificato_dopo_pubblicazione: bool
 
 
+class MioTurnoRisposta(BaseModel):
+    """Un turno in GET /me/turni (US-14): come TurnoRisposta, ma senza `settimana_id` e senza `dipendente`
+    (è sempre quello collegato).
+    """
+
+    id: int
+    inizio: DataOraRisposta
+    fine: DataOraRisposta
+    competenza: CompetenzaRisposta
+    modificato_dopo_pubblicazione: bool
+    aggiornato_il: DataOraRisposta
+
+
 class TurnoCrea(BaseModel):
     """Corpo di POST /turni, es.
     {"settimana_id": 4, "dipendente_id": 1, "competenza_id": 1, "inizio": "2026-12-07T09:00", "fine": "2026-12-07T14:00"}

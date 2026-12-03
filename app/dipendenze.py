@@ -79,7 +79,7 @@ def solo_responsabile(utente: Utente = Depends(utente_corrente)) -> Utente:
 
 
 def solo_dipendente(utente: Utente = Depends(utente_corrente)) -> Utente:
-    """Lascia passare solo un dipendente (servirà per GET /me/turni); il responsabile riceve 403."""
+    """Lascia passare solo un dipendente (GET /me/turni); il responsabile riceve 403."""
     if utente.ruolo_accesso != "dipendente":
         raise permesso_negato()
     return utente

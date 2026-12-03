@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.modelli import Competenza, Dipendente, Fabbisogno, Indisponibilita, Settimana, Turno, Utente
-from app.servizi.tempo import ROMA
+from app.servizi.tempo import ROMA, lunedi_della_settimana
 from app.sicurezza import calcola_hash_password
 
 # Giorni della settimana come nel database: 0 = lunedì ... 6 = domenica
@@ -115,8 +115,7 @@ TURNI_DEMO = [
 
 def lunedi_corrente() -> date:
     """Il lunedì della settimana in corso (ora italiana)."""
-    oggi = datetime.now(ROMA).date()
-    return oggi - timedelta(days=oggi.weekday())  # weekday(): 0 = lunedì
+    return lunedi_della_settimana(datetime.now(ROMA).date())
 
 
 def svuota_tabelle(db: Session) -> None:

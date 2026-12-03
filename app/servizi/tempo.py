@@ -82,6 +82,15 @@ def in_utc(momento: datetime) -> datetime:
     return in_ora_italiana(momento).astimezone(timezone.utc)
 
 
+def lunedi_della_settimana(giorno: date) -> date:
+    """Il lunedì della settimana che contiene `giorno`: mercoledì 09/12/2026 → 07/12/2026; un lunedì → sé stesso.
+
+    "Oggi" arriva come parametro invece di essere letto qui dentro: così la funzione resta pura e si prova
+    con qualunque data.
+    """
+    return giorno - timedelta(days=giorno.weekday())  # weekday(): 0 = lunedì ... 6 = domenica
+
+
 def limiti_settimana(data_inizio: date) -> tuple[datetime, datetime]:
     """Inizio e fine della settimana che parte da `data_inizio`, in ora italiana: [lunedì 00:00, lunedì dopo 00:00).
 
