@@ -1,14 +1,15 @@
-"""Rotte delle settimane (T14).
+"""Rotte delle settimane (T14) e pubblicazione (T23).
 
 - GET/POST /settimane          → elenco (più recenti prima) e creazione in stato "bozza"
 - GET /settimane/{data_inizio} → la rotta principale della pianificazione: turni, problemi, riepilogo ore, copertura
+- POST /settimane/{data_inizio}/pubblica → rende i turni visibili ai dipendenti (US-13)
 
 Qui si caricano i dati e si mette insieme la risposta; i calcoli li fanno le funzioni pure di app/servizi/
 (validazione, riepilogo_ore, copertura, settimane). Permessi: solo il responsabile (dependencies= sul router).
 """
 
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import or_, select
@@ -18,10 +19,22 @@ from app.database import get_db
 from app.dipendenze import solo_responsabile
 from app.errori import ErroreApp
 from app.modelli import Dipendente, Fabbisogno, Indisponibilita, Settimana, Turno
-from app.schemi import SettimanaCrea, SettimanaDettaglio, SettimanaRisposta, TurnoRisposta
+from app.schemi import (
+    ProblemaRisposta,
+    PubblicazioneRichiesta,
+    SettimanaCrea,
+    SettimanaDettaglio,
+    SettimanaRisposta,
+    TurnoRisposta,
+)
 from app.servizi.copertura import calcola_copertura
 from app.servizi.riepilogo_ore import calcola_riepilogo_ore
-from app.servizi.settimane import e_lunedi, messaggio_data_non_lunedi, modificato_dopo_pubblicazione
+from app.servizi.settimane import (
+    e_lunedi,
+    messaggio_data_non_lunedi,
+    modificato_dopo_pubblicazione,
+    rifiuto_pubblicazione,
+)
 from app.servizi.tempo import appartiene_alla_settimana, in_utc, limiti_settimana
 from app.servizi.validazione import controlla_settimana
 
@@ -112,6 +125,15 @@ def turno_in_risposta(turno: Turno, settimana: Settimana) -> TurnoRisposta:
     )
 
 
+def adesso() -> datetime:
+    """L'istante attuale con il fuso (mai datetime.now() senza fuso). Si salva in `aggiornato_il` e `pubblicata_il`.
+
+    Non usiamo `func.now()` di PostgreSQL perché restituisce l'ora di INIZIO della transazione: dentro i test
+    (una transazione sola per test) creazione, modifica e pubblicazione avrebbero lo stesso orario.
+    """
+    return datetime.now(timezone.utc)
+
+
 # --- Rotte -------------------------------------------------------------------------------------------
 
 
@@ -162,3 +184,27 @@ def dettaglio_settimana(data_inizio: date, db: Session = Depends(get_db)) -> Set
         "riepilogo_ore": riepilogo,
         "copertura": copertura,
     }, from_attributes=True)
+
+
+@router.post("/{data_inizio}/pubblica", response_model=SettimanaRisposta)
+def pubblica_settimana(data_inizio: date, dati: PubblicazioneRichiesta, db: Session = Depends(get_db)) -> Settimana:
+    """Pubblica la settimana. 409 SETTIMANA_CON_ERRORI o AVVISI_DA_CONFERMARE se non si può (ancora) fare.
+
+    I problemi si ricalcolano qui, anche se il frontend li ha già mostrati: nel frattempo i dati possono essere cambiati.
+    Ripubblicare è permesso e aggiorna `pubblicata_il` (D09).
+    """
+    settimana = carica_settimana(db, data_inizio)
+    dati_settimana = carica_dati_settimana(db, settimana)
+    problemi = controlla_settimana(dati_settimana.turni, dati_settimana.dipendenti, dati_settimana.indisponibilita,
+                                   dati_settimana.fabbisogno, data_inizio)
+
+    rifiuto = rifiuto_pubblicazione(problemi, dati.conferma_avvisi)
+    if rifiuto is not None:
+        # Stessa forma dei problemi di GET /settimane/{data}: il frontend li mostra allo stesso modo.
+        raise ErroreApp(409, rifiuto.codice, rifiuto.messaggio,
+                        {"problemi": [ProblemaRisposta.model_validate(p).model_dump() for p in rifiuto.problemi]})
+
+    settimana.stato = "pubblicata"
+    settimana.pubblicata_il = adesso()
+    db.commit()
+    return settimana

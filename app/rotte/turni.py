@@ -13,7 +13,7 @@ perché serve per `aggiornato_da`: FastAPI esegue `solo_responsabile` una volta 
 il risultato di una dipendenza), quindi chiederla due volte non costa nulla.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
@@ -24,7 +24,7 @@ from app.errori import ErroreApp, non_trovato
 from app.modelli import Competenza, Dipendente, Settimana, Turno, Utente
 from app.rotte.competenze import carica_competenza
 from app.rotte.dipendenti import carica_dipendente
-from app.rotte.settimane import carica_dati_settimana, turno_in_risposta
+from app.rotte.settimane import adesso, carica_dati_settimana, turno_in_risposta
 from app.schemi import ProblemaRisposta, TurnoConAvvisi, TurnoCrea, TurnoModifica, TurnoRisposta
 from app.servizi.problemi import Problema, bloccanti
 from app.servizi.tempo import appartiene_alla_settimana, in_ora_italiana
@@ -137,15 +137,6 @@ def risposta_turno_salvato(db: Session, turno: Turno, settimana: Settimana) -> T
         "turno": turno_in_risposta(turno, settimana),
         "avvisi": avvisi_del_turno(db, turno, settimana),
     }, from_attributes=True)
-
-
-def adesso() -> datetime:
-    """L'istante attuale con il fuso (mai datetime.now() senza fuso). Si salva in `aggiornato_il`.
-
-    Non usiamo `func.now()` di PostgreSQL perché restituisce l'ora di INIZIO della transazione: dentro i test
-    (una transazione sola per test) creazione e modifica avrebbero lo stesso orario.
-    """
-    return datetime.now(timezone.utc)
 
 
 # --- Rotte ---------------------------------------------------------------------------------------------

@@ -67,7 +67,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
 
 ## Fase 5 · Priorità alta (parte backend)
 
-- [ ] **T23-BE · Pubblicazione** (US-13) — `POST /settimane/{data_inizio}/pubblica` con conferma avvisi. *Test:* `tests/test_pubblicazione.py`.
+- [x] **T23-BE · Pubblicazione** (US-13) — `POST /settimane/{data_inizio}/pubblica` con conferma avvisi. *Test:* `tests/test_pubblicazione.py`.
 - [ ] **T24-BE · I miei turni** (US-14) — `GET /me/turni`, solo settimane pubblicate, `modificato_dopo_pubblicazione`. *Test:* `tests/test_me_turni.py`.
 
 ## Fase 6 · Rifinitura
