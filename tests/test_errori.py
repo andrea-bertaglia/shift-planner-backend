@@ -5,18 +5,19 @@ I test controllano il `codice`, non il testo del messaggio.
 """
 
 import logging
+from decimal import Decimal
 
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
-from app.errori import ErroreApp, non_trovato
+from app.errori import NOMI_CAMPI, ErroreApp, non_trovato
 from app.main import app
 
 
 class DatiDiProva(BaseModel):
-    nome: str
-    monte_ore: float = Field(ge=0)
+    nome: str = Field(min_length=1)
+    monte_ore: Decimal = Field(ge=0)
 
 
 @app.get("/prova/errore-app")
@@ -79,6 +80,36 @@ def test_dati_non_validi_rispondono_422_con_i_campi() -> None:
     assert errore["codice"] == "DATI_NON_VALIDI"
     campi_sbagliati = {c["campo"] for c in errore["dettagli"]["campi"]}
     assert campi_sbagliati == {"nome", "monte_ore"}
+
+
+def test_messaggio_dati_non_validi_usa_nomi_leggibili_e_dettagli_il_nome_tecnico() -> None:
+    errore = client.post("/prova/dati", json={"nome": "", "monte_ore": -5}).json()["errore"]
+
+    assert errore["messaggio"] == (
+        "Alcuni dati non sono validi: il nome deve avere almeno 1 carattere; "
+        "il monte ore deve essere maggiore o uguale a 0."
+    )
+    assert errore["dettagli"]["campi"] == [
+        {"campo": "nome", "messaggio": "deve avere almeno 1 carattere"},
+        {"campo": "monte_ore", "messaggio": "deve essere maggiore o uguale a 0"},
+    ]
+
+
+def test_ogni_campo_che_si_invia_ha_un_nome_leggibile() -> None:
+    """Se si aggiunge un campo all'API e ci si dimentica di NOMI_CAMPI, questo test lo segnala."""
+    campi = set()
+    documentazione = app.openapi()
+    for percorso, metodi in documentazione["paths"].items():
+        if percorso.startswith("/prova/"):
+            continue  # le rotte di prova di questo file
+        for rotta in metodi.values():
+            campi |= {parametro["name"] for parametro in rotta.get("parameters", [])}
+            if "requestBody" in rotta:
+                riferimento = rotta["requestBody"]["content"]["application/json"]["schema"]["$ref"]
+                schema = documentazione["components"]["schemas"][riferimento.split("/")[-1]]
+                campi |= set(schema["properties"])
+
+    assert campi - set(NOMI_CAMPI) == set()
 
 
 def test_errore_imprevisto_risponde_500_e_finisce_solo_nel_log(caplog: pytest.LogCaptureFixture) -> None:

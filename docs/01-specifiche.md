@@ -121,7 +121,7 @@ Fatto quando: vedo solo i miei turni delle settimane pubblicate, raggruppati per
 ## 6. Esperienza utente (schermate)
 
 > Dettagli dell'interfaccia (timeline, vista settimanale, componenti): repository frontend,
-> [`docs/01-interfaccia.md`](https://github.com/il-tuo-username/shift-planner-frontend/blob/main/docs/01-interfaccia.md).
+> [`docs/01-interfaccia.md`](https://github.com/andrea-bertaglia/shift-planner-frontend/blob/main/docs/01-interfaccia.md).
 
 | Pagina | Chi | Contenuto |
 |---|---|---|

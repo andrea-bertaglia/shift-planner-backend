@@ -43,14 +43,16 @@ shift-planner-backend/
 │       ├── tempo.py            # fuso orario, sovrapposizioni, limiti settimana, durata
 │       ├── validazione.py
 │       ├── riepilogo_ore.py
-│       └── copertura.py
+│       ├── copertura.py
+│       ├── settimane.py        # lunedì, pubblicazione, "modificato dopo la pubblicazione"
+│       ├── dipendenti.py       # matricola già usata, competenze inesistenti
+│       ├── competenze.py       # nome duplicato, competenza in uso
+│       └── fabbisogno.py       # fasce sovrapposte
 ├── tests/
 │   ├── conftest.py        # fixture: database di test, client, token responsabile/dipendente
-│   ├── test_tempo.py
-│   ├── test_validazione.py
-│   ├── test_copertura.py
-│   ├── test_riepilogo_ore.py
-│   └── test_rotte_*.py    # test delle API con il database di test
+│   ├── test_tempo.py, test_validazione.py, test_copertura.py, test_riepilogo_ore.py, …   # funzioni pure
+│   ├── test_rotte_*.py, test_me_turni.py, test_pubblicazione.py   # API con il database di test
+│   └── test_autenticazione.py, test_permessi.py, test_errori.py, …
 ├── schema.sql             # crea le tabelle (fonte di verità)
 ├── seed.py                # dati di prova
 ├── requirements.txt
@@ -89,4 +91,4 @@ shift-planner-backend/
 
 ## Frontend
 
-Repository separata `shift-planner-frontend`: struttura in [`docs/02-architettura.md`](https://github.com/il-tuo-username/shift-planner-frontend/blob/main/docs/02-architettura.md).
+Repository separata `shift-planner-frontend`: struttura in [`docs/02-architettura.md`](https://github.com/andrea-bertaglia/shift-planner-frontend/blob/main/docs/02-architettura.md).

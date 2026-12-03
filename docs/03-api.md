@@ -7,7 +7,7 @@
 ## Regole generali
 
 - **Base URL:** `http://localhost:8000`. Rotte e campi JSON in italiano, `snake_case`.
-- **Autenticazione:** header `Authorization: Bearer <token>` su tutte le rotte tranne `POST /login`.
+- **Autenticazione:** header `Authorization: Bearer <token>` su tutte le rotte tranne `POST /login` e `GET /salute`.
   Token JWT con scadenza di 8 ore (`HTTPBearer` lato FastAPI).
 - **Permessi:** 🔒R = solo responsabile · 🔒D = solo dipendente · 🔒 = qualunque utente autenticato.
 - **Date e orari** (vedi [09-decisioni.md](09-decisioni.md#d07)):

@@ -87,4 +87,4 @@ il CORS funziona. Lo accettiamo: su errore di rete il frontend mostra un messagg
 Scartato: middleware `@app.middleware("http")` con try/except registrato dentro il CORS (più codice e più difficile da
 spiegare per un caso che è comunque un bug).
 
-Le decisioni sul frontend (Next.js, timeline, token) sono nella repository frontend, [`docs/05-decisioni.md`](https://github.com/il-tuo-username/shift-planner-frontend/blob/main/docs/05-decisioni.md).
+Le decisioni sul frontend (Next.js, timeline, token) sono nella repository frontend, [`docs/05-decisioni.md`](https://github.com/andrea-bertaglia/shift-planner-frontend/blob/main/docs/05-decisioni.md).

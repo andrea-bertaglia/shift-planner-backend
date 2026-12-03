@@ -285,7 +285,7 @@ class SettimanaRisposta(BaseModel):
 
 
 class TurnoRisposta(BaseModel):
-    """Un turno nelle risposte (GET /settimane/{data_inizio}, e in T15 le rotte dei turni).
+    """Un turno nelle risposte (GET /settimane/{data_inizio} e rotte dei turni).
 
     `dipendente` è null per un turno da assegnare. `modificato_dopo_pubblicazione` non è una colonna:
     la calcola la funzione pura `servizi.settimane.modificato_dopo_pubblicazione`.

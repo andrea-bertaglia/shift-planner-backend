@@ -32,7 +32,7 @@ pyjwt + `HTTPBearer`, pwdlib, pytest. Database creato con `schema.sql` (niente A
 fastapi dev app/main.py                # http://localhost:8000/docs
 pytest                                 # tutti i test
 pytest tests/test_validazione.py       # i test di un file
-psql -d shift_planner -f schema.sql    # ricrea le tabelle (CANCELLA i dati)
+psql -h localhost -U postgres -d shift_planner -f schema.sql    # ricrea le tabelle (CANCELLA i dati)
 python seed.py                         # dati di prova
 ```
 

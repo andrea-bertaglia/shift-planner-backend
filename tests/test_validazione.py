@@ -309,7 +309,7 @@ def test_settimana_indisponibilita_e_turni_di_un_altro_dipendente_non_contano() 
 
 
 def test_settimana_demo_del_seed_ha_esattamente_i_4_problemi_voluti(db: Session) -> None:
-    """Integrazione: i dati veri del seed, letti dal DB di test, passati al motore come farà la rotta (T14)."""
+    """Integrazione: i dati veri del seed, letti dal DB di test, passati al motore come fa la rotta GET /settimane/{data_inizio}."""
     popola(db)
     settimana = db.scalars(select(Settimana)).one()
 
