@@ -3,7 +3,7 @@
 > Prima uno scheletro che funziona, poi una funzione alla volta.
 > La numerazione dei task è comune alle due repository: i task del frontend (T16–T22 e la parte FE di T23–T26)
 > sono nella roadmap della repository frontend,
-> [`docs/03-roadmap.md`](https://github.com/il-tuo-username/shift-planner-frontend/blob/main/docs/03-roadmap.md).
+> [`docs/03-roadmap.md`](https://github.com/andrea-bertaglia/shift-planner-frontend/blob/main/docs/03-roadmap.md).
 > Spunta la casella quando il task rispetta il "Fatto quando".
 
 ## Come si lavora un task
@@ -30,7 +30,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
 - [x] **T01 · Scheletro FastAPI** — `app/main.py` con `GET /salute` e CORS per `FRONTEND_URL`, `config.py`, `requirements.txt` (versioni fissate), `.venv`.
   *Fatto quando:* `fastapi dev app/main.py` parte e `/docs` si apre. *Test:* `tests/test_salute.py`.
 - [x] **T02 · Database e modelli** — `schema.sql` (da docs/02), `database.py`, `modelli.py`, fixture del database di test in `tests/conftest.py`.
-  *Fatto quando:* `psql -d shift_planner -f schema.sql` crea le tabelle. *Test:* `tests/test_modelli.py` (inserisce e rilegge un dipendente).
+  *Fatto quando:* `psql -h localhost -U postgres -d shift_planner -f schema.sql` crea le tabelle. *Test:* `tests/test_modelli.py` (inserisce e rilegge un dipendente).
 - [x] **T03 · Errori parlanti** — `errori.py` + i 4 gestori in `main.py` (docs/05).
   *Fatto quando:* una rotta inesistente risponde `404` nel formato unico. *Test:* `tests/test_errori.py`.
 - [x] **T04 · Seed** — `seed.py` secondo docs/02 (le password si aggiungono in T07).
@@ -72,7 +72,7 @@ Ogni task indica il **file di test** che lo verifica: `pytest tests/<file>` eseg
 
 ## Fase 6 · Rifinitura
 
-- [ ] **T25-BE · Pulizia** — README aggiornato, nessun `print` di debug, test verdi, nomi coerenti.
+- [x] **T25-BE · Pulizia** — README aggiornato, nessun `print` di debug, test verdi, nomi coerenti.
 - [ ] **T26-BE · Prova generale** — database ricreato da zero seguendo solo il README.
 
 ## Estensioni (parte backend)

@@ -45,7 +45,7 @@ router = APIRouter(prefix="/settimane", tags=["Settimane"], dependencies=[Depend
 MARGINE_TURNI_VICINI = timedelta(hours=8)
 
 
-# --- Funzioni di supporto (le userà anche T15, le rotte dei turni) --------------------------------------
+# --- Funzioni di supporto (alcune le usano anche le rotte dei turni) --------------------------------------
 
 
 def controlla_lunedi(data_inizio: date) -> None:

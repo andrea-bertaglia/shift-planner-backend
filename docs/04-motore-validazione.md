@@ -135,17 +135,17 @@ del turno), poi `MONTE_ORE_SUPERATO` (per matricola), poi `COPERTURA_INSUFFICIEN
 Controlla solo i turni che iniziano nella settimana; quelli a cavallo passati in ingresso servono per sovrapposizioni
 e copertura. Per mostrare riepilogo e copertura la rotta chiama anche `calcola_riepilogo_ore` e `calcola_copertura`.
 
-## Test obbligatori (`tests/test_validazione.py`, `test_copertura.py`, `test_tempo.py`)
+## Test obbligatori (`tests/test_validazione.py`, `test_copertura.py`, `test_tempo.py`, `test_riepilogo_ore.py`)
 
-- [ ] turni adiacenti (09–14 e 14–18) **non** sovrapposti
-- [ ] turni sovrapposti → `TURNO_SOVRAPPOSTO`
-- [ ] modificare un turno non lo fa entrare in conflitto con sé stesso
-- [ ] fine ≤ inizio → `ORARIO_NON_VALIDO`; 9 ore → `DURATA_ECCESSIVA`; 8 ore esatte → ok
-- [ ] dipendente inattivo, competenza non posseduta
-- [ ] turno a cavallo della mezzanotte (domenica → lunedì): ore alla settimana di inizio, conflitto rilevato con il turno del lunedì
-- [ ] cambio ora (ultima domenica di marzo e di ottobre): durata corretta
-- [ ] indisponibilità parzialmente sovrapposta → avviso; adiacente → nessun avviso
-- [ ] monte ore esattamente raggiunto → nessun avviso; superato → avviso
-- [ ] copertura: turno che copre metà slot non conta; turno non assegnato non conta; slot consecutivi uniti
-- [ ] turno non assegnato → avviso
-- [ ] autorizzazioni (in `test_rotte_*.py`): senza token 401, dipendente su rotta responsabile 403
+- [x] turni adiacenti (09–14 e 14–18) **non** sovrapposti
+- [x] turni sovrapposti → `TURNO_SOVRAPPOSTO`
+- [x] modificare un turno non lo fa entrare in conflitto con sé stesso
+- [x] fine ≤ inizio → `ORARIO_NON_VALIDO`; 9 ore → `DURATA_ECCESSIVA`; 8 ore esatte → ok
+- [x] dipendente inattivo, competenza non posseduta
+- [x] turno a cavallo della mezzanotte (domenica → lunedì): ore alla settimana di inizio, conflitto rilevato con il turno del lunedì
+- [x] cambio ora (ultima domenica di marzo e di ottobre): durata corretta
+- [x] indisponibilità parzialmente sovrapposta → avviso; adiacente → nessun avviso
+- [x] monte ore esattamente raggiunto → nessun avviso; superato → avviso
+- [x] copertura: turno che copre metà slot non conta; turno non assegnato non conta; slot consecutivi uniti
+- [x] turno non assegnato → avviso
+- [x] autorizzazioni (in `test_permessi.py`): senza token 401, dipendente su rotta responsabile 403

@@ -14,8 +14,7 @@ from app.main import app
 from app.modelli import Utente
 from tests.conftest import intestazione
 
-# Tutte le rotte gestionali (🔒R in docs/03-api.md) che esistono oggi. Quando si aggiunge una rotta 🔒R
-# (indisponibilità, fabbisogno, turni...) va aggiunta anche qui.
+# Tutte le rotte gestionali (🔒R in docs/03-api.md). Quando si aggiunge una rotta 🔒R va aggiunta anche qui.
 # Gli id (1) possono non esistere: non importa, il controllo dei permessi avviene PRIMA di cercare nel DB.
 ROTTE_RESPONSABILE = [
     ("GET", "/competenze"),

@@ -100,7 +100,7 @@ erDiagram
 
 ```sql
 -- Shift Planner · schema del database
--- Uso:  createdb shift_planner && psql -d shift_planner -f schema.sql
+-- Uso (vedi README):  psql -h localhost -U postgres -d shift_planner -f schema.sql
 -- Per ripartire da zero le tabelle vengono prima eliminate.
 
 DROP TABLE IF EXISTS turni, settimane, fabbisogno, indisponibilita,
@@ -205,7 +205,7 @@ ALTER TABLE turni ADD CONSTRAINT turni_no_sovrapposizioni
   (solo per la demo, scritta anche nel README).
 - **Indisponibilità:** 5–6 fasce ricorrenti sparse.
 - **Fabbisogno:** pranzo (12:00–15:00) e cena (19:00–23:00) per ogni giorno e competenza.
-- **Una settimana di demo** (il lunedì della settimana corrente) con ~30 turni, che contenga
+- **Una settimana di demo** (il lunedì della settimana corrente) con ~40 turni, che contenga
   **apposta** almeno: un'indisponibilità violata, un monte ore superato, un turno da assegnare,
   una fascia sotto fabbisogno — così la demo mostra subito gli avvisi.
 

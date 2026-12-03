@@ -9,33 +9,90 @@ aiuta a costruirli correttamente.
 
 **Stack:** Python · FastAPI · SQLAlchemy · PostgreSQL · JWT · pytest
 
-**Frontend:** [shift-planner-frontend](https://github.com/il-tuo-username/shift-planner-frontend) (Next.js).
+**Frontend:** [shift-planner-frontend](https://github.com/andrea-bertaglia/shift-planner-frontend) (Next.js).
 
 > Progetto finale del corso di coding.
 
 ## Requisiti
 
-- Python 3.12+
-- PostgreSQL 15+
+- Python 3.12 (la versione con cui il progetto è provato)
+- PostgreSQL 15 o successivo, avviato, con i comandi `psql` e `createdb` disponibili nel terminale
 
 ## Avvio in locale
 
-```bash
-createdb shift_planner
-createdb shift_planner_test            # per i test
-psql -d shift_planner -f schema.sql
-# se il tuo utente del sistema non è un ruolo PostgreSQL, indica host e utente:
-# PGPASSWORD=postgres psql -h localhost -U postgres -d shift_planner -f schema.sql
+I comandi sono per macOS e Linux e si eseguono nell'ordine, dalla cartella della repository.
 
-python -m venv .venv
-source .venv/bin/activate              # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env                   # poi modifica i valori
-python seed.py                         # dati di prova
-fastapi dev app/main.py                # http://localhost:8000/docs
+### 1. Scaricare il progetto
+
+```bash
+git clone https://github.com/andrea-bertaglia/shift-planner-backend.git
+cd shift-planner-backend
 ```
 
+### 2. Utente PostgreSQL
+
+Il progetto si collega al database con l'utente `postgres` e la password `postgres`. Controlla se esiste già:
+
+```bash
+psql -h localhost -U postgres -d postgres -c "SELECT 1"
+```
+
+- **Il comando funziona:** l'utente c'è già, vai al passo 3. Se la tua password non è `postgres`, al passo 5 scrivila nel `.env`.
+- **Errore `role "postgres" does not exist`** (o «il ruolo "postgres" non esiste»): è normale su un Mac con PostgreSQL
+  installato da Homebrew. Crea l'utente:
+
+```bash
+psql -d postgres -c "CREATE ROLE postgres WITH LOGIN CREATEDB PASSWORD 'postgres'"
+```
+
+### 3. Database
+
+Uno per l'applicazione e uno per i test. Se viene chiesta una password, è quella dell'utente `postgres`.
+
+```bash
+createdb -h localhost -U postgres shift_planner
+createdb -h localhost -U postgres shift_planner_test
+psql -h localhost -U postgres -d shift_planner -f schema.sql
+```
+
+`schema.sql` crea le tabelle. Se esistono già le **elimina con tutti i dati** e le ricrea.
+La prima volta `psql` avvisa che le tabelle «non esistono»: è normale.
+Le tabelle del database di test le crea `pytest` da solo.
+
+### 4. Ambiente Python
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Su Windows: `py -3.12 -m venv .venv` e poi `.venv\Scripts\activate`.
+
+### 5. Configurazione
+
+```bash
+cp .env.example .env
+```
+
+In locale i valori vanno bene così. Cambia `DATABASE_URL` e `DATABASE_URL_TEST` solo se la password di `postgres` è diversa:
+`postgresql+psycopg://postgres:LA_TUA_PASSWORD@localhost:5432/...`. Fuori dal tuo computer va cambiato anche `JWT_SECRET`.
+
+### 6. Dati di prova e avvio
+
+```bash
+python seed.py
+fastapi dev app/main.py
+```
+
+**Attenzione:** `seed.py` cancella tutti i dati presenti nel database e inserisce quelli di prova.
+
+L'API risponde su `http://localhost:8000`; la documentazione interattiva è su `http://localhost:8000/docs`.
+
 ### Test
+
+Con il `.venv` attivo (i test usano solo il database `shift_planner_test`):
+
 ```bash
 pytest
 ```

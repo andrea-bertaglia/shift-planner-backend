@@ -1,5 +1,5 @@
 -- Shift Planner · schema del database
--- Uso:  createdb shift_planner && psql -d shift_planner -f schema.sql
+-- Uso (vedi README):  psql -h localhost -U postgres -d shift_planner -f schema.sql
 -- Per ripartire da zero le tabelle vengono prima eliminate.
 
 DROP TABLE IF EXISTS turni, settimane, fabbisogno, indisponibilita,

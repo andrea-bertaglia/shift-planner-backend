@@ -30,7 +30,7 @@ def si_sovrappongono(
     TOCCANO soltanto non si sovrappongono: 12:00–15:00 e 15:00–18:00 → False (alle 15:00 la prima è già finita).
     Esempi: 12:00–15:00 e 14:00–16:00 → True; 12:00–15:00 e 13:00–14:00 (contenuta) → True.
 
-    Vale per gli orari ricorrenti (fabbisogno: `time`) e servirà per i turni (`datetime`).
+    Vale per gli orari ricorrenti (fabbisogno: `time`) e per i turni (`datetime`).
     """
     return inizio_a < fine_b and inizio_b < fine_a
 

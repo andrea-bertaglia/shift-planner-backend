@@ -43,7 +43,7 @@ def test_fasce_non_attraversano_la_mezzanotte() -> None:
 
 
 def test_funziona_anche_con_data_e_ora() -> None:
-    # La stessa funzione servirà per i turni (datetime con fuso), che invece possono superare la mezzanotte.
+    # La stessa funzione serve per i turni (datetime con fuso), che invece possono superare la mezzanotte.
     inizio = datetime(2026, 12, 7, 22, 0, tzinfo=ROMA)
     assert fine_dopo_inizio(inizio, datetime(2026, 12, 8, 2, 0, tzinfo=ROMA))
     assert not fine_dopo_inizio(inizio, inizio)

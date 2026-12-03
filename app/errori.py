@@ -96,8 +96,9 @@ ERRORE_HTTP_GENERICO = ("ERRORE_HTTP", "La richiesta non può essere completata.
 
 # Pydantic scrive i messaggi in inglese: li traduciamo partendo dal "type" dell'errore.
 # Le parti tra graffe ({ge}, {min_length}, ...) vengono dal campo "ctx" dell'errore.
+# Le frasi vanno bene sia al maschile sia al femminile, perché seguono il nome del campo ("il nome", "la matricola").
 MESSAGGI_VALIDAZIONE: dict[str, str] = {
-    "missing": "è obbligatorio",
+    "missing": "è un dato obbligatorio",
     "greater_than_equal": "deve essere maggiore o uguale a {ge}",
     "greater_than": "deve essere maggiore di {gt}",
     "less_than_equal": "deve essere minore o uguale a {le}",
@@ -123,7 +124,33 @@ MESSAGGI_VALIDAZIONE: dict[str, str] = {
     "enum": "deve essere uno di questi valori: {expected}",
     "list_type": "deve essere un elenco",
     "json_invalid": "contiene JSON non valido",
-    "extra_forbidden": "non è un campo che si può inviare",
+    "extra_forbidden": "non si può inviare",
+}
+
+# Campo dell'API → come si chiama nel messaggio per l'utente, con l'articolo.
+NOMI_CAMPI: dict[str, str] = {
+    "richiesta": "la richiesta",
+    "email": "l'email",
+    "password": "la password",
+    "matricola": "la matricola",
+    "nome": "il nome",
+    "cognome": "il cognome",
+    "monte_ore": "il monte ore",
+    "attivo": "lo stato attivo",
+    "competenze_ids": "l'elenco delle competenze",
+    "giorno_settimana": "il giorno della settimana",
+    "inizio": "l'inizio",
+    "fine": "la fine",
+    "minimo": "il minimo di persone",
+    "data_inizio": "la data di inizio",
+    "da": "la data di partenza",
+    "conferma_avvisi": "la conferma degli avvisi",
+    "settimana_id": "la settimana",
+    "dipendente_id": "il dipendente",
+    "competenza_id": "la competenza",
+    "indisponibilita_id": "l'indisponibilità",
+    "fabbisogno_id": "la riga di fabbisogno",
+    "turno_id": "il turno",
 }
 
 
@@ -133,18 +160,29 @@ def messaggio_campo(errore: dict[str, Any]) -> str:
     if tipo == "value_error":
         # Errori dei nostri validatori: il messaggio è già in italiano, togliamo il prefisso "Value error, ".
         return str(errore.get("msg", "")).removeprefix("Value error, ")
-    modello = MESSAGGI_VALIDAZIONE.get(tipo, "non è valido")
+    modello = MESSAGGI_VALIDAZIONE.get(tipo, "ha un valore non valido")
+    limiti = errore.get("ctx", {})
+    if 1 in (limiti.get("min_length"), limiti.get("max_length")):
+        modello = modello.replace("caratteri", "carattere")  # "almeno 1 carattere"
     try:
-        return modello.format(**errore.get("ctx", {}))
+        return modello.format(**limiti)
     except (KeyError, IndexError):
-        return "non è valido"
+        return "ha un valore non valido"
 
 
 def nome_campo(errore: dict[str, Any]) -> str:
-    """Nome leggibile del campo. "loc" è es. ("body", "monte_ore"): togliamo "body"/"query"/"path"."""
+    """Nome tecnico del campo, per `dettagli.campi`. "loc" è es. ("body", "monte_ore"): togliamo "body"/"query"/"path"."""
     if errore.get("type") == "json_invalid":
         return "richiesta"  # qui "loc" contiene la posizione dell'errore nel testo, non un campo
     posizione = [str(parte) for parte in errore.get("loc", ())]
     if posizione and posizione[0] in ("body", "query", "path", "header", "cookie"):
         posizione = posizione[1:]
     return ".".join(posizione) or "richiesta"
+
+
+def soggetto_campo(campo: str) -> str:
+    """Il campo come si scrive nel messaggio per l'utente: "monte_ore" → "il monte ore".
+
+    Per un elemento di un elenco ("competenze_ids.0") conta il nome dell'elenco.
+    """
+    return NOMI_CAMPI.get(campo.split(".")[0], f"il campo «{campo}»")

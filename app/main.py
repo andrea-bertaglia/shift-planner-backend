@@ -16,6 +16,7 @@ from app.errori import (
     messaggio_campo,
     nome_campo,
     risposta_errore,
+    soggetto_campo,
 )
 from app.rotte import autenticazione, competenze, dipendenti, fabbisogno, indisponibilita, settimane, turni
 
@@ -46,7 +47,7 @@ def gestisci_errore_app(request: Request, errore: ErroreApp) -> JSONResponse:
 def gestisci_dati_non_validi(request: Request, errore: RequestValidationError) -> JSONResponse:
     """2. Dati malformati (li scopre Pydantic): 422 DATI_NON_VALIDI con l'elenco dei campi sbagliati."""
     campi = [{"campo": nome_campo(e), "messaggio": messaggio_campo(e)} for e in errore.errors()]
-    elenco = "; ".join(f"{c['campo']} {c['messaggio']}" for c in campi)
+    elenco = "; ".join(f"{soggetto_campo(c['campo'])} {c['messaggio']}" for c in campi)
     return risposta_errore(422, "DATI_NON_VALIDI", f"Alcuni dati non sono validi: {elenco}.", {"campi": campi})
 
 

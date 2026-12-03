@@ -49,4 +49,4 @@
 - Le nuove decisioni si registrano in `09-decisioni.md`.
 - Le caselle della roadmap si spuntano a task completato.
 
-Convenzioni JavaScript/React: repository frontend, [`docs/04-convenzioni.md`](https://github.com/il-tuo-username/shift-planner-frontend/blob/main/docs/04-convenzioni.md).
+Convenzioni JavaScript/React: repository frontend, [`docs/04-convenzioni.md`](https://github.com/andrea-bertaglia/shift-planner-frontend/blob/main/docs/04-convenzioni.md).

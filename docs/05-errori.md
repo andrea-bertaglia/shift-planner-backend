@@ -50,7 +50,7 @@
 | `FABBISOGNO_NON_TROVATO` | 404 | "La riga di fabbisogno con id 3 non esiste." |
 | `SETTIMANA_NON_TROVATA` | 404 | "La settimana del 07/12/2026 non è ancora stata creata." |
 | `TURNO_NON_TROVATO` | 404 | "Il turno con id 42 non esiste." |
-| `DATI_NON_VALIDI` | 422 | "Alcuni dati non sono validi: monte_ore deve essere maggiore o uguale a 0." |
+| `DATI_NON_VALIDI` | 422 | "Alcuni dati non sono validi: il monte ore deve essere maggiore o uguale a 0." |
 | `ORARIO_NON_VALIDO` | 422 | "L'orario di fine (09:00) deve essere successivo all'inizio (14:00)." |
 | `DATA_NON_LUNEDI` | 422 | "La settimana deve iniziare di lunedì: il 09/12/2026 è un mercoledì." |
 | `TURNO_FUORI_SETTIMANA` | 422 | "Il turno inizia il 15/12/2026, fuori dalla settimana dal 07/12 al 13/12." |
@@ -87,6 +87,7 @@ In `main.py` si registrano **quattro** gestori (`@app.exception_handler`):
 1. `ErroreApp` → risposta con `status` e il formato unico.
 2. `RequestValidationError` (errori di Pydantic) → `422 DATI_NON_VALIDI`, con `dettagli.campi` =
    `[{ "campo": "monte_ore", "messaggio": "deve essere maggiore o uguale a 0" }]` e un `messaggio` in italiano.
+   In `campo` c'è il nome tecnico (per il frontend), nel `messaggio` quello leggibile ("il monte ore", da `NOMI_CAMPI`).
 3. `StarletteHTTPException` (es. 404 di rotta inesistente, 401/403 di `HTTPBearer`) → tradurre nel
    formato unico (`RISORSA_NON_TROVATA`, `NON_AUTENTICATO`, …).
 4. `Exception` generica → `500 ERRORE_INTERNO`, e **scrivere l'errore completo nel log** del server
@@ -102,4 +103,4 @@ def non_trovato(entita: str, id: int) -> ErroreApp: ...
 
 ## Gestione nel frontend
 
-Descritta nella repository frontend, [`docs/02-architettura.md`](https://github.com/il-tuo-username/shift-planner-frontend/blob/main/docs/02-architettura.md#gestione-degli-errori).
+Descritta nella repository frontend, [`docs/02-architettura.md`](https://github.com/andrea-bertaglia/shift-planner-frontend/blob/main/docs/02-architettura.md#gestione-degli-errori).
