@@ -267,6 +267,12 @@ class SettimanaCrea(BaseModel):
     data_inizio: date
 
 
+class PubblicazioneRichiesta(BaseModel):
+    """Corpo di POST /settimane/{data_inizio}/pubblica: {"conferma_avvisi": true} = "pubblica anche con gli avvisi"."""
+
+    conferma_avvisi: bool = False
+
+
 class SettimanaRisposta(BaseModel):
     """Una settimana: {"id": 4, "data_inizio": "2026-12-07", "stato": "bozza", "pubblicata_il": null}."""
 
